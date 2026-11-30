@@ -1,8 +1,8 @@
-<header>
-  <h1>Task board</h1>
+<header class="mb-4">
+  <h1 class="text-2xl font-bold">Task board</h1>
   <app-task-summary [tasks]="filtered()" />
 </header>
-<main class="board">
+<main class="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
   <section>
     <app-task-filter [(status)]="status" />
     <app-task-list
@@ -14,6 +14,6 @@
   @if (selected(); as task) {
     <app-task-detail [task]="task" />
   } @else {
-    <p class="hint">Select a task to see its details.</p>
+    <p class="text-gray-500">Select a task to see its details.</p>
   }
 </main>

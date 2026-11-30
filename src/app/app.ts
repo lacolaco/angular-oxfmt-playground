@@ -9,7 +9,7 @@ import { TaskSummary } from './tasks/task-summary';
 @Component({
   selector: 'app-root',
   imports: [TaskDetail, TaskFilter, TaskList, TaskSummary],
-  styleUrl: './app.css',
+  host: { class: 'mx-auto block max-w-5xl p-4 font-sans' },
   templateUrl: './app.html',
 })
 export class App {

@@ -1,30 +1,45 @@
 @let task = this.task();
 @let cost = task.estimateHours * hourlyRate;
-<article class="task-detail">
-  <h2>{{ task.title }}</h2>
-  <dl>
-    <dt>Assignee</dt>
+<article class="rounded border border-gray-300 px-4 py-2">
+  <h2 class="text-lg font-bold">{{ task.title }}</h2>
+  <dl class="my-2 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+    <dt class="text-gray-500">Assignee</dt>
     <dd>{{ task.assignee?.name ?? 'Unassigned' }}</dd>
-    <dt>Due</dt>
+    <dt class="text-gray-500">Due</dt>
     <dd>{{ task.dueDate ? (task.dueDate | date: 'yyyy/MM/dd HH:mm') : 'No due date' }}</dd>
-    <dt>Estimated cost</dt>
+    <dt class="text-gray-500">Estimated cost</dt>
     <dd>{{ cost | currency: 'JPY' : 'symbol' : '1.0-0' }}</dd>
-    <dt>Tags</dt>
+    <dt class="text-gray-500">Tags</dt>
     <dd>{{ task.tags.length > 0 ? task.tags.join(', ') : 'None' }}</dd>
   </dl>
-  <p class="actions">
-    <button type="button" [disabled]="task.status === 'todo'" (click)="changeStatus('todo')">
+  <p class="flex gap-2">
+    <button
+      type="button"
+      class="rounded border border-gray-300 px-2 py-1 hover:bg-gray-50 disabled:opacity-50"
+      [disabled]="task.status === 'todo'"
+      (click)="changeStatus('todo')"
+    >
       To do
     </button>
-    <button type="button" [disabled]="task.status === 'doing'" (click)="changeStatus('doing')">
+    <button
+      type="button"
+      class="rounded border border-gray-300 px-2 py-1 hover:bg-gray-50 disabled:opacity-50"
+      [disabled]="task.status === 'doing'"
+      (click)="changeStatus('doing')"
+    >
       Start
     </button>
-    <button type="button" [disabled]="task.status === 'done'" (click)="changeStatus('done')">
+    <button
+      type="button"
+      class="rounded border border-gray-300 px-2 py-1 hover:bg-gray-50 disabled:opacity-50"
+      [disabled]="task.status === 'done'"
+      (click)="changeStatus('done')"
+    >
       Done
     </button>
   </p>
   @defer (on viewport; prefetch on idle) {
-    <pre class="raw">{{ task | json }}</pre>
+    <pre class="mt-2 overflow-x-auto bg-gray-50 p-2 text-xs">{{ task | json }}</pre>
   } @placeholder (minimum 500ms) {
     <p>Raw data appears when scrolled into view.</p>
   } @loading (after 100ms; minimum 1s) {

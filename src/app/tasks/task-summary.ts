@@ -8,7 +8,7 @@ import { Task } from './task';
   template: `
     @let total = tasks().length;
     @let urgency = highest();
-    <p class="summary" [attr.aria-label]="'Summary of ' + total + ' tasks'">
+    <p class="text-sm text-gray-600" [attr.aria-label]="'Summary of ' + total + ' tasks'">
       {total, plural, =0 {No tasks} =1 {One task} other {{{total}} tasks}} shown,
       {{ totalHours() | number: '1.0-1' }} hours estimated.
       {urgency, select, high {Some of them are urgent.} other {Nothing urgent.}}

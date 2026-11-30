@@ -4,10 +4,10 @@ import { TaskStatus } from './task';
 @Component({
   selector: 'app-task-filter',
   template: `
-    <fieldset class="filter">
-      <legend>Status</legend>
+    <fieldset class="flex flex-wrap gap-4 rounded border border-gray-300 px-2 py-1">
+      <legend class="px-1 text-sm text-gray-500">Status</legend>
       @for (option of options; track option) {
-        <label>
+        <label class="flex items-center gap-1">
           <input
             type="radio"
             name="status"
