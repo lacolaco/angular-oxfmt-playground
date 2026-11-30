@@ -1,59 +1,61 @@
-# AngularOxfmtPlayground
+# angular-oxfmt-playground
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+An Angular CLI project that switches its formatter from Prettier to [oxfmt](https://oxc.rs/docs/guide/usage/formatter).
+Since oxfmt 0.81.0, Angular templates are formatted by oxfmt's native HTML formatter.
 
-## Development server
+## Migration steps
 
-To start a local development server, run:
+Each step is one commit, so `git log` reads as a how-to.
 
-```bash
-ng serve
+1. `ng new` (Angular CLI 22.3). The generated project ships Prettier with this `.prettierrc`:
+
+   ```json
+   {
+     "printWidth": 100,
+     "singleQuote": true,
+     "overrides": [{ "files": "*.html", "options": { "parser": "angular" } }]
+   }
+   ```
+
+2. Add a task board in `src/app/tasks/` that uses a wide range of template syntax, formatted with Prettier.
+   `task-list` and `task-detail` use external templates (`templateUrl`); `task-filter` and `task-summary` use inline templates (`template`).
+3. Replace Prettier with oxfmt:
+
+   ```sh
+   npm i -D oxfmt
+   npx oxfmt --migrate=prettier
+   npm uninstall prettier
+   rm .prettierrc
+   npm pkg set scripts.format="oxfmt" scripts.format:check="oxfmt --check"
+   ```
+
+   `--migrate=prettier` turns the `parser: angular` override into `associations`:
+
+   ```json
+   "associations": [{ "files": ["*.html"], "language": "angular-html" }]
+   ```
+
+4. Run `npm run format`. Only `.oxfmtrc.json` changes; every template and component keeps the output Prettier gave.
+5. Use oxfmt in VS Code (`.vscode/`) and run `npm run format:check` in CI (`.github/workflows/ci.yml`).
+
+## Why `associations` matters
+
+oxfmt detects Angular templates only by the name `*.component.html`.
+Angular CLI 20 and later names templates `task-list.html`, so without `associations` oxfmt formats them as plain HTML:
+control flow blocks and `{{ }}` are left as written.
+Starting from `oxfmt --init` instead of `--migrate=prettier` does not add `associations`.
+
+## Options
+
+Each `options/*` branch changes one option in `.oxfmtrc.json` and reformats the project.
+Compare a branch with `adopt-oxfmt` to see what the option does to the templates.
+
+## Commands
+
+```sh
+npm start              # dev server
+npm run format         # format with oxfmt
+npm run format:check   # check formatting
+npm run build
+npm test
 ```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
