@@ -5,9 +5,7 @@
   "sortPackageJson": false,
   "associations": [
     {
-      "files": [
-        "*.html"
-      ],
+      "files": ["*.html"],
       "language": "angular-html"
     }
   ],
