@@ -263,15 +263,12 @@
         <ng-container i18n>Effort budget:&ngsp;{{ task.estimateHours }} h</ng-container>
       </p>
     }
-    @defer (
-      on viewport({
+    @defer (on viewport({
         trigger: planningStatus,
         rootMargin: '100px',
         scrollMargin: '50px',
         threshold: 0.5,
-      });
-      hydrate on viewport
-    ) {
+      }); hydrate on viewport) {
       <ng-template appSchedulingGaps [appSchedulingGapsFrom]="task" let-items>
         <p>Still needed to schedule this task:</p>
         <ul class="list-inside list-disc">
