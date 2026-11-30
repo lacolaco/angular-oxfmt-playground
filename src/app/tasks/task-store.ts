@@ -1,5 +1,11 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Task, TaskStatus } from './task';
+import { Task, TaskPriority, TaskStatus } from './task';
+
+export interface TaskComment {
+  id: number;
+  message: string;
+  postedAt: Date;
+}
 
 @Injectable({ providedIn: 'root' })
 export class TaskStore {
@@ -37,6 +43,37 @@ export class TaskStore {
   ]);
 
   readonly doneCount = computed(() => this.tasks().filter((t) => t.status === 'done').length);
+  readonly comments = signal<Record<number, readonly TaskComment[]>>({});
+
+  addComment(taskId: number, message: string) {
+    this.comments.update((threads) => {
+      const thread = threads[taskId] ?? [];
+      const comment = { id: thread.length + 1, postedAt: new Date(), message };
+      return { ...threads, [taskId]: [comment, ...thread] };
+    });
+  }
+
+  add(title: string, priority: TaskPriority): Task {
+    const id = Math.max(0, ...this.tasks().map((task) => task.id)) + 1;
+    const task: Task = {
+      id,
+      title,
+      priority,
+      status: 'todo',
+      dueDate: null,
+      assignee: null,
+      tags: [],
+      estimateHours: 0,
+    };
+    this.tasks.update((tasks) => [...tasks, task]);
+    return task;
+  }
+
+  updatePlan(id: number, plan: Pick<Task, 'estimateHours' | 'tags'>) {
+    this.tasks.update((tasks) =>
+      tasks.map((task) => (task.id === id ? { ...task, ...plan } : task)),
+    );
+  }
 
   setStatus(id: number, status: TaskStatus) {
     this.tasks.update((tasks) => tasks.map((t) => (t.id === id ? { ...t, status } : t)));
