@@ -6,7 +6,7 @@
   "sortTailwindcss": {},
   "associations": [
     {
-      "files": ["*.html"],
+      "files": ["src/app/**/*.html"],
       "language": "angular-html"
     }
   ],
