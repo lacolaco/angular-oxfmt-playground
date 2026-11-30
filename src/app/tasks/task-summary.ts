@@ -1,26 +1,30 @@
 import { Component, computed, input } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { AsyncPipe, DecimalPipe, LowerCasePipe } from '@angular/common';
+import { fromEvent, map, merge, startWith } from 'rxjs';
 import { Task } from './task';
+import { CountTasks } from './count-tasks';
 
 @Component({
   selector: 'app-task-summary',
-  imports: [DecimalPipe],
-  template: `
-    @let total = tasks().length;
-    @let urgency = highest();
-    <p class="text-sm text-gray-600" [attr.aria-label]="'Summary of ' + total + ' tasks'">
-      {total, plural, =0 {No tasks} =1 {One task} other {{{total}} tasks}} shown,
-      {{ totalHours() | number: '1.0-1' }} hours estimated.
-      {urgency, select, high {Some of them are urgent.} other {Nothing urgent.}}
-    </p>
-  `,
+  imports: [AsyncPipe, CountTasks, DecimalPipe, LowerCasePipe],
+  templateUrl: './task-summary.html',
 })
 export class TaskSummary {
   readonly tasks = input.required<Task[]>();
+  protected readonly offlineMessage$ = merge(
+    fromEvent(window, 'online'),
+    fromEvent(window, 'offline'),
+  ).pipe(
+    startWith(null),
+    map(() => (navigator.onLine ? null : 'You’re offline. New panels may be unavailable.')),
+  );
   protected readonly totalHours = computed(() =>
     this.tasks().reduce((sum, t) => sum + t.estimateHours, 0),
   );
-  protected readonly highest = computed(() =>
-    this.tasks().some((t) => t.priority === 'high') ? 'high' : 'other',
-  );
+  protected readonly highest = computed(() => {
+    const open = this.tasks().filter((task) => task.status !== 'done');
+    if (open.some((task) => task.priority === 'high')) return 'HIGH';
+    if (open.some((task) => task.priority === 'normal')) return 'NORMAL';
+    return open.length ? 'LOW' : 'NONE';
+  });
 }

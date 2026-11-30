@@ -1,31 +1,54 @@
-<ng-template #priorityBadge let-priority>
+<ng-template #priorityBadge let-items let-priority="priority">
   <span
     class="rounded px-1 text-xs"
     [class.bg-red-100]="priority === 'high'"
     [class.bg-gray-100]="priority !== 'high'"
-    >{{ priority | uppercase }}</span
+    [title]="items.length ? items.join(', ') : 'No tags'"
   >
+    {{ priority === 'high' ? 'URGENT' : (priority | uppercase) }}
+  </span>
 </ng-template>
 
 <ul class="mt-2 rounded border border-gray-300" role="listbox" aria-label="Tasks">
-  @for (task of tasks(); track task.id; let i = $index, last = $last) {
+  @for (
+    task of tasks();
+    track taskKey(task);
+    let i = $index, first = $first, last = $last, even = $even, odd = $odd, count = $count
+  ) {
     <li
-      class="flex cursor-pointer items-center gap-2 border-gray-300 p-2 hover:bg-gray-50"
+      class="flex cursor-pointer items-center gap-2 border-gray-300 p-2 outline-offset-2 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-indigo-600"
       role="option"
       [attr.aria-selected]="task.id === selectedId()"
+      [aria-label]="task.title + ', task ' + (i + 1) + ' of ' + count"
       [class]="{
         'text-gray-400': task.status === 'done',
         'line-through': task.status === 'done',
         'bg-indigo-50': task.id === selectedId(),
+        'md:flex-wrap': task.tags.length > 0 && task.id === selectedId(),
+        'bg-red-500/10': task.priority === 'high' && task.id !== selectedId(),
       }"
+      [class.rounded-t]="first"
+      [class.rounded-b]="last"
+      [class.border-l-indigo-100]="even"
+      [class.border-l-transparent]="odd"
       [style.border-bottom-width.px]="last ? 0 : 1"
+      [style.border-left-style]="selectedId() === task.id ? 'solid' : null"
+      [style.border-left-width.px]="selectedId() === task.id ? 3 : null"
       (click)="selected.emit(task)"
-      (keydown.enter)="selected.emit(task)"
+      (keyup.enter)="selected.emit(task)"
+      [animate.enter]="[rowEnter, 'motion-safe:will-change-transform']"
+      [animate.leave]="rowLeave"
       tabindex="0"
     >
       <span class="text-gray-500 tabular-nums">{{ i + 1 }}.</span>
       <span class="flex-1">{{ task.title }}</span>
-      <ng-container *ngTemplateOutlet="priorityBadge; context: { $implicit: task.priority }" />
+      <ng-container
+        *ngTemplateOutlet="
+          priorityBadge;
+          context: { $implicit: task.tags, priority: task.priority };
+          injector: badgeInjector
+        "
+      />
       @if (task.status === 'done') {
         <span class="w-4 text-center text-green-600">✔</span>
       } @else if (task.status === 'doing') {
@@ -34,10 +57,27 @@
             'w-4 text-center',
             task.priority === 'high' ? 'text-red-600' : 'text-amber-600',
           ]"
+          (animate.enter)="revealIndicator($event)"
+          (animate.leave)="fadeIndicator($event)"
           >…</span
         >
       } @else {
         <span class="w-4"></span>
+      }
+      @if (task.tags.length) {
+        <div
+          class="hidden basis-full gap-2 pl-6 text-xs"
+          [class.md:flex]="task.id === selectedId()"
+        >
+          @for (tag of task.tags | slice: 0 : 3; track $index) {
+            <span
+              class="rounded px-1"
+              [class.bg-red-500/10]="task.priority === 'high'"
+              [attr.id]="'task-tag-' + i + '-' + $index"
+              >{{ tag }}</span
+            >
+          }
+        </div>
       }
     </li>
   } @empty {

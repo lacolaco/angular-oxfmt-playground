@@ -6,6 +6,7 @@ import { TaskStatus } from './task';
   template: `
     <fieldset class="flex flex-wrap gap-4 rounded border border-gray-300 px-2 py-1">
       <legend class="px-1 text-sm text-gray-500">Status</legend>
+      @let options = [all, ...workflowStatuses];
       @for (option of options; track option) {
         <label class="flex items-center gap-1">
           <input
@@ -13,7 +14,7 @@ import { TaskStatus } from './task';
             name="status"
             [value]="option"
             [checked]="status() === option"
-            (change)="status.set(option)"
+            (change)="changeStatus(option)"
           />
           @switch (option) {
             @case ('all') {
@@ -36,5 +37,10 @@ import { TaskStatus } from './task';
 })
 export class TaskFilter {
   readonly status = model<TaskStatus | 'all'>('all');
-  protected readonly options = ['all', 'todo', 'doing', 'done'] as const;
+  protected readonly all = 'all';
+  protected readonly workflowStatuses = ['todo', 'doing', 'done'] as const;
+
+  protected changeStatus(option: string) {
+    this.status.set(this.workflowStatuses.find((status) => status === option) ?? this.all);
+  }
 }

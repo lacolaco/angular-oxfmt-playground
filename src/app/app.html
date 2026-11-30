@@ -1,19 +1,53 @@
 <header class="mb-4">
-  <h1 class="text-2xl font-bold">Task board</h1>
-  <app-task-summary [tasks]="filtered()" />
+  <h1 class="text-2xl font-bold" i18n>Task board</h1>
+  <a class="sr-only focus:not-sr-only" href="#task-list" (click)="focusTaskList(taskList)">
+    Jump to tasks
+  </a>
+  @defer (on immediate; hydrate on immediate) {
+    <app-task-summary [tasks]="filtered()" />
+  }
 </header>
 <main class="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
-  <section>
+  <section
+    #taskList
+    id="task-list"
+    tabindex="-1"
+    (keydown.code.alt.shift.keyX)="showCreate ||= true; createTask.focusTitle()"
+  >
     <app-task-filter [(status)]="status" />
+    <button
+      #createToggle
+      type="button"
+      class="mt-2 text-sm text-indigo-700"
+      [attr.aria-expanded]="showCreate"
+      (click)="showCreate = !showCreate"
+      title="Toggle the new task form"
+      i18n-title
+    >
+      {{
+        showCreate ? 'Hide new task form' : selectedId() ? 'Add another task' : 'Show new task form'
+      }}
+    </button>
+    <span class="ml-2 text-xs text-gray-600">Focus title: Alt+Shift+X</span>
+    <div [hidden]="!showCreate" (keydown.escape)="showCreate &&= false; createToggle.focus()">
+      <app-task-create #createTask (created)="selectCreated($event)" />
+    </div>
     <app-task-list
       [tasks]="filtered()"
       [selectedId]="selectedId()"
-      (selected)="selectedId.set($event.id)"
+      (selected)="selectTask($event)"
     />
   </section>
   @if (selected(); as task) {
-    <app-task-detail [task]="task" />
+    <app-task-detail [task]="task"></app-task-detail>
   } @else {
-    <p class="text-gray-500">Select a task to see its details.</p>
+    <p
+      class="w-[calc(100%-2rem)] text-gray-500"
+      animate.enter="motion-safe:animate-[task-in_150ms_ease-out]"
+      animate.leave="motion-safe:animate-[task-out_150ms_ease-in]"
+      i18n="@@selectTask"
+    >
+      Select a task to see its details.
+    </p>
   }
 </main>
