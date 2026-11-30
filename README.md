@@ -37,6 +37,11 @@ Each step is one commit, so `git log` reads as a how-to.
 
 4. Run `npm run format`. Only `.oxfmtrc.json` changes; every template and component keeps the output Prettier gave.
 5. Use oxfmt in VS Code (`.vscode/`) and run `npm run format:check` in CI (`.github/workflows/ci.yml`).
+6. Narrow the association to the templates. Every `.html` under `src/app` is an Angular template, and `src/index.html` is not:
+
+   ```json
+   "associations": [{ "files": ["src/app/**/*.html"], "language": "angular-html" }]
+   ```
 
 ## Why `associations` matters
 
