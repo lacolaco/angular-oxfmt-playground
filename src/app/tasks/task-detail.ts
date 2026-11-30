@@ -19,7 +19,8 @@ import { TaskPanel } from './task-panel';
 import { TaskPlan } from './task-plan';
 
 type ClipboardState =
-  { kind: 'idle' | 'copying' | 'copied' } | { kind: 'failed'; error: ClipboardCopyError };
+  | { kind: 'idle' | 'copying' | 'copied' }
+  | { kind: 'failed'; error: ClipboardCopyError };
 
 @Component({
   selector: 'app-task-detail',
