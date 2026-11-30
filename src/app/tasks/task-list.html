@@ -1,0 +1,46 @@
+<ng-template #priorityBadge let-priority>
+  <span
+    class="rounded px-1 text-xs"
+    [class.bg-red-100]="priority === 'high'"
+    [class.bg-gray-100]="priority !== 'high'"
+    >{{ priority | uppercase }}</span
+  >
+</ng-template>
+
+<ul class="mt-2 rounded border border-gray-300" role="listbox" aria-label="Tasks">
+  @for (task of tasks(); track task.id; let i = $index, last = $last) {
+    <li
+      class="flex cursor-pointer items-center gap-2 border-gray-300 p-2 hover:bg-gray-50"
+      role="option"
+      [attr.aria-selected]="task.id === selectedId()"
+      [class]="{
+        'text-gray-400': task.status === 'done',
+        'line-through': task.status === 'done',
+        'bg-indigo-50': task.id === selectedId(),
+      }"
+      [style.border-bottom-width.px]="last ? 0 : 1"
+      (click)="selected.emit(task)"
+      (keydown.enter)="selected.emit(task)"
+      tabindex="0"
+    >
+      <span class="text-gray-500 tabular-nums">{{ i + 1 }}.</span>
+      <span class="flex-1">{{ task.title }}</span>
+      <ng-container *ngTemplateOutlet="priorityBadge; context: { $implicit: task.priority }" />
+      @if (task.status === 'done') {
+        <span class="w-4 text-center text-green-600">✔</span>
+      } @else if (task.status === 'doing') {
+        <span
+          [class]="[
+            'w-4 text-center',
+            task.priority === 'high' ? 'text-red-600' : 'text-amber-600',
+          ]"
+          >…</span
+        >
+      } @else {
+        <span class="w-4"></span>
+      }
+    </li>
+  } @empty {
+    <li class="p-2 text-gray-500">No tasks match the filter.</li>
+  }
+</ul>
