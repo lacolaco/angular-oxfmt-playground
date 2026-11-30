@@ -1,0 +1,33 @@
+@let task = this.task();
+@let cost = task.estimateHours * hourlyRate;
+<article class="task-detail">
+  <h2>{{ task.title }}</h2>
+  <dl>
+    <dt>Assignee</dt>
+    <dd>{{ task.assignee?.name ?? 'Unassigned' }}</dd>
+    <dt>Due</dt>
+    <dd>{{ task.dueDate ? (task.dueDate | date: 'yyyy/MM/dd HH:mm') : 'No due date' }}</dd>
+    <dt>Estimated cost</dt>
+    <dd>{{ cost | currency: 'JPY' : 'symbol' : '1.0-0' }}</dd>
+    <dt>Tags</dt>
+    <dd>{{ task.tags.length > 0 ? task.tags.join(', ') : 'None' }}</dd>
+  </dl>
+  <p class="actions">
+    <button type="button" [disabled]="task.status === 'todo'" (click)="changeStatus('todo')">
+      To do
+    </button>
+    <button type="button" [disabled]="task.status === 'doing'" (click)="changeStatus('doing')">
+      Start
+    </button>
+    <button type="button" [disabled]="task.status === 'done'" (click)="changeStatus('done')">
+      Done
+    </button>
+  </p>
+  @defer (on viewport; prefetch on idle) {
+    <pre class="raw">{{ task | json }}</pre>
+  } @placeholder (minimum 500ms) {
+    <p>Raw data appears when scrolled into view.</p>
+  } @loading (after 100ms; minimum 1s) {
+    <p>Loading…</p>
+  }
+</article>
