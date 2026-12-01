@@ -57,8 +57,7 @@ class BoardDensity {
     <button
       type="button"
       [class.font-semibold]="variation === 'primary'"
-      class="rounded border border-gray-300 px-2 py-1 text-sm focus-visible:outline-[var(--board-accent)]"
-    >
+      class="rounded border border-gray-300 px-2 py-1 text-sm focus-visible:outline-[var(--board-accent)]">
       Clear search
     </button>
   `,

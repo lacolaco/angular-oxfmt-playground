@@ -53,8 +53,7 @@ class EffortSteps {
       type="button"
       class="rounded border px-2"
       [aria-label]="hours + ' hour preset (' + (i + 1) + ' of ' + steps.length + ')'"
-      (click)="selected.emit(hours)"
-    >
+      (click)="selected.emit(hours)">
       {{ hours }} h
     </button>
   `,

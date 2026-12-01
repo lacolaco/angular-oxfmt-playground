@@ -3,8 +3,7 @@
 @let limit = page.limit;
 <h3
   class="font-semibold"
-  i18n="task discussion|Heading above a task comment thread@@taskDiscussion"
->
+  i18n="task discussion|Heading above a task comment thread@@taskDiscussion">
   Discussion
 </h3>
 @if (thread.length) {
@@ -27,8 +26,7 @@
       trackBy: commentKey;
       after: limit
     "
-    class="text-xs text-gray-600"
-  >
+    class="text-xs text-gray-600">
     Next: comment {{ i + 1 }} of {{ previews.length }}, posted
     {{ comment.postedAt | date: 'MMM d, HH:mm' }}
     <span class="block truncate">{{ comment.message }}</span>
@@ -42,8 +40,7 @@
       <button
         type="button"
         [disabled]="limit >= thread.length"
-        (click)="page.limit += thread.length - limit"
-      >
+        (click)="page.limit += thread.length - limit">
         Show all
       </button>
     </p>
@@ -60,8 +57,7 @@
       maxlength="40"
       [ngModel]="author()"
       [ngModelOptions]="{ updateOn: 'blur' }"
-      (ngModelChange)="author.set($event)"
-    />
+      (ngModelChange)="author.set($event)" />
   </label>
   <label class="block text-sm">
     Comment
@@ -75,15 +71,13 @@
       (input)="fitMessage($any($event.target))"
       aria-describedby="comment-format"
       required
-      maxlength="500"
-    ></textarea>
+      maxlength="500"></textarea>
   </label>
   <p
     id="comment-format"
     class="text-xs text-gray-600"
     [appHighlight]="'var(--color-sky-50)'"
-    ngNonBindable
-  >
+    ngNonBindable>
     Comments are plain text. Template snippets such as <code>{{ task.title }}</code> appear as
     written. Handles like <code>&commat;alex</code> and addresses like
     <code>alex&#64;example.com</code> also stay as typed.

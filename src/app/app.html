@@ -9,20 +9,17 @@
 </header>
 <main
   class="grid grid-cols-1 items-start gap-4 md:grid-cols-2"
-  (keydown.control.space)="boardSearch.focusFromShortcut()"
->
+  (keydown.control.space)="boardSearch.focusFromShortcut()">
   <section
     #taskList
     id="task-list"
     tabindex="-1"
-    (keydown.code.alt.shift.keyX)="showCreate ||= true; createTask.focusTitle()"
-  >
+    (keydown.code.alt.shift.keyX)="showCreate ||= true; createTask.focusTitle()">
     <app-board-search
       #boardSearch
       [(query)]="search"
       [(compact)]="compact"
-      (fieldsChange)="searchFields.set($event)"
-    />
+      (fieldsChange)="searchFields.set($event)" />
     <app-task-filter [(status)]="status" />
     <button
       #createToggle
@@ -31,8 +28,7 @@
       [attr.aria-expanded]="showCreate"
       (click)="showCreate = !showCreate"
       title="Toggle the new task form"
-      i18n-title
-    >
+      i18n-title>
       {{
         showCreate ? 'Hide new task form' : selectedId() ? 'Add another task' : 'Show new task form'
       }}
@@ -45,8 +41,7 @@
       [tasks]="filtered()"
       [compact]="compact()"
       [selectedId]="selectedId()"
-      (selected)="selectTask($event)"
-    />
+      (selected)="selectTask($event)" />
   </section>
   @if (selected(); as task) {
     <app-task-detail [task]="task"></app-task-detail>
@@ -55,8 +50,7 @@
       class="w-[calc(100%-2rem)] text-gray-500"
       animate.enter="motion-safe:animate-[task-in_150ms_ease-out] motion-safe:will-change-transform"
       animate.leave="motion-safe:animate-[task-out_150ms_ease-in]"
-      i18n="@@selectTask"
-    >
+      i18n="@@selectTask">
       Select a task to see its details.
     </p>
   }

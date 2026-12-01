@@ -1,7 +1,6 @@
 <form
   class="my-3 flex flex-wrap items-end gap-2 rounded border border-gray-300 bg-white p-2"
-  [formRoot]="taskForm"
->
+  [formRoot]="taskForm">
   <label class="min-w-40 flex-1 text-sm">
     Title
     <input
@@ -11,8 +10,7 @@
       i18n-placeholder="task draft|Hint inside the new task title@@taskTitleHint"
       [formField]="taskForm.title"
       (keydown.shift.enter)="$event.preventDefault()"
-      (keyup.shift.enter)="taskTitle.form?.requestSubmit()"
-    />
+      (keyup.shift.enter)="taskTitle.form?.requestSubmit()" />
   </label>
   <label class="text-sm">
     Priority
@@ -24,8 +22,7 @@
   </label>
   <button
     class="rounded bg-indigo-700 px-3 py-1 text-white disabled:opacity-50"
-    [disabled]="taskForm().submitting()"
-  >
+    [disabled]="taskForm().submitting()">
     Add task
   </button>
   @if (taskForm().touched() && taskForm().invalid()) {

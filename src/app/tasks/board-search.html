@@ -8,23 +8,20 @@
       placeholder="Title or tag"
       [formControl]="field"
       (input.debounce.500)="searchFrom(searchField)"
-      (keyup.meta.enter)="searchFrom(searchField)"
-    />
+      (keyup.meta.enter)="searchFrom(searchField)" />
   </label>
   @if (field.value || query()) {
     <app-search-reset
       variation="primary"
       [style.--board-accent]="'var(--color-indigo-700)'"
-      (reset)="clear()"
-    />
+      (reset)="clear()" />
   }
   <button
     appBoardDensity
     type="button"
     class="rounded border border-gray-300 px-2 py-1 focus-visible:outline-[var(--board-focus)] [&.active]:font-semibold"
     [(checked)]="compact"
-    (checkedChange)="closeShortcuts()"
-  >
+    (checkedChange)="closeShortcuts()">
     Compact rows
   </button>
 </div>
@@ -41,13 +38,11 @@
     aria-live="polite"
     class="group-data-[searching=true]/search:text-indigo-700"
     [query]="query()"
-    [enabled]="!!(fields.value[0] || fields.value[1])"
-  />
+    [enabled]="!!(fields.value[0] || fields.value[1])" />
   <button
     type="button"
     (click)="shortcuts.update((open) => !open)"
-    [attr.aria-expanded]="shortcuts()"
-  >
+    [attr.aria-expanded]="shortcuts()">
     Keyboard shortcuts
   </button>
 </div>

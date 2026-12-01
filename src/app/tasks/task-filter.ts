@@ -14,8 +14,7 @@ import { TaskStatus } from './task';
             name="status"
             [value]="option"
             [checked]="status() === option"
-            (change)="changeStatus(option)"
-          />
+            (change)="changeStatus(option)" />
           @switch (option) {
             @case ('all') {
               All

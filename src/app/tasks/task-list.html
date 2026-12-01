@@ -3,8 +3,7 @@
     class="rounded px-1 text-xs"
     [class.bg-red-100]="priority === 'high'"
     [class.bg-gray-100]="priority !== 'high'"
-    [title]="items.length ? items.join(', ') : 'No tags'"
-  >
+    [title]="items.length ? items.join(', ') : 'No tags'">
     {{ priority === 'high' ? 'URGENT' : (priority | uppercase) }}
   </span>
 </ng-template>
@@ -41,8 +40,7 @@
       (keyup.enter)="selected.emit(task)"
       [animate.enter]="[rowEnter, 'motion-safe:will-change-transform']"
       [animate.leave]="rowLeave"
-      tabindex="0"
-    >
+      tabindex="0">
       <span class="text-gray-500 tabular-nums {{ compact() ? 'text-xs' : 'text-sm' }}"
         >{{ i + 1 }}.</span
       >
@@ -52,8 +50,7 @@
           priorityBadge;
           context: { $implicit: task.tags, priority: task.priority };
           injector: badgeInjector
-        "
-      />
+        " />
       @if (task.status === 'done') {
         <span class="w-4 text-center text-green-600">✔</span>
       } @else if (task.status === 'doing') {
@@ -72,8 +69,7 @@
       @if (task.tags.length) {
         <div
           class="hidden basis-full gap-2 pl-6 text-xs"
-          [class.md:flex]="task.id === selectedId()"
-        >
+          [class.md:flex]="task.id === selectedId()">
           @for (tag of task.tags | slice: 0 : 3; track $index) {
             <span
               class="rounded px-1"
