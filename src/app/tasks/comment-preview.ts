@@ -11,6 +11,7 @@ import { TaskComment } from './task-store';
 
 interface PreviewContext {
   $implicit: TaskComment;
+  appCommentPreviewOf: readonly TaskComment[];
   index: number;
 }
 
@@ -27,15 +28,22 @@ export class CommentPreview {
   constructor() {
     effect(() => {
       const index = this.appCommentPreviewAfter();
-      const comment = this.appCommentPreviewOf().at(index);
+      const comments = this.appCommentPreviewOf();
+      const comment = comments.at(index);
       const key = comment && this.appCommentPreviewTrackBy()(comment);
       if (key !== this.key) {
         this.views.clear();
         this.view =
-          comment && this.views.createEmbeddedView(this.template, { $implicit: comment, index });
+          comment &&
+          this.views.createEmbeddedView(this.template, {
+            $implicit: comment,
+            appCommentPreviewOf: comments,
+            index,
+          });
         this.key = key;
       } else if (comment && this.view) {
         this.view.context.$implicit = comment;
+        this.view.context.appCommentPreviewOf = comments;
         this.view.context.index = index;
         this.view.markForCheck();
       }

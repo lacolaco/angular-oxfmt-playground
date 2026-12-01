@@ -1,5 +1,13 @@
 @let task = this.task();
 @let cost = task.estimateHours * hourlyRate;
+@let note = 'Planning for ' + task.title;
+@let quarterHour = 0.25;
+@let guidanceTitle =
+  'Use the estimate to plan working time, ' +
+  'then confirm who owns the task and when the work is due.';
+<ng-template>
+  <p>Schedule time for review before committing to a due date.</p>
+</ng-template>
 @let labels =
   {
     ...statusLabels,
@@ -17,6 +25,10 @@
         task.title //i18n(ph="taskTitle")
       }}
     </h2>
+    <p class="text-xs text-gray-600">
+      {{ 'task ' + task.id | uppercase }} ·
+      {{ (task.status === 'done' ? 'complete' : 'open') | uppercase }}
+    </p>
     <div panel-actions class="text-sm">
       @for (copyTask of [task]; track copyTask.id) {
         @boundary {
@@ -63,10 +75,16 @@
         @if (task.assignee != null) {
           <app-task-avatar [name]="task.assignee!.name" />
         }
-        <span>{{ assigneeName ?? 'Unassigned' }}</span>
+        <span title="{{ $safeNavigationMigration(task.assignee?.name) }}">{{
+          assigneeName ?? 'Unassigned'
+        }}</span>
       </dd>
       <dt class="text-gray-500">Due</dt>
       <dd>{{ due instanceof dateType ? (due | date: 'yyyy/MM/dd HH:mm') : 'No due date' }}</dd>
+      <dt class="text-gray-500">Budgeted minutes</dt>
+      <dd [title]="effortLabel((effort) => (effort.hours = effort.hours * 60)) + ' exact minutes'">
+        {{ effortLabel((effort) => (effort.hours = effort.hours * 60)) | number: '1.0-2' }}
+      </dd>
       <dt class="text-gray-500">Estimated cost</dt>
       <dd>{{ cost | currency: 'JPY' : 'symbol' : '1.0-0' }}</dd>
       <dt class="text-gray-500">Tags</dt>
@@ -78,7 +96,7 @@
           <span class="text-amber-800">
             · {{ gaps.length }} scheduling {{ gaps.length === 1 ? 'item' : 'items' }} missing.
           </span>
-          <a href="#task-scheduling" class="text-indigo-700 underline">View checklist</a>
+          <a href="#task-scheduling" class="text-indigo-700 underline">View&nbsp;checklist</a>
         </ng-container>
       </dd>
     </dl>
@@ -109,7 +127,18 @@
       </button>
     </p>
     <p ngProjectAs=".panel-footer" role="status">
-      {{ clipboard().kind === 'copied' ? 'Title copied.' : '' }}
+      @let copy = clipboard();
+      @switch (copy.kind) {
+        @case ('copied') {
+          Title copied.
+        }
+        @case ('copying') {
+          Copying title…
+        }
+        @case ('idle') {}
+        @case ('failed') {}
+        @default never(copy);
+      }
     </p>
   </app-task-panel>
 
@@ -120,8 +149,8 @@
     @case ('todo')
     @case ('doing') {
       <section class="mt-3 border-t border-gray-200 pt-2">
-        @defer (on interaction) {
-          <app-task-plan [task]="task" />
+        @defer (on interaction; prefetch on viewport) {
+          <app-task-plan [task]="task" [workdayHours]="8" />
         } @placeholder {
           <button type="button" class="text-sm text-indigo-700">Edit effort and tags</button>
         } @error {
@@ -155,10 +184,10 @@
       hydrate on hover;
       hydrate when activity.open
     ) {
-      <app-task-comments [taskId]="task.id" />
+      <app-task-comments [taskId]="task.id" ngSkipHydration />
     } @placeholder {
       <p class="text-sm text-gray-600">Open the discussion to load comments.</p>
-    } @loading (after 100ms; minimum 300ms) {
+    } @loading (minimum 1s; after 500ms) {
       <p role="status">Loading discussion…</p>
     } @error {
       <p role="alert">The discussion could not load. Reload the board to retry.</p>
@@ -170,10 +199,29 @@
       class="cursor-pointer text-sm font-semibold"
       (click)="void (showAdvice = !planning.open)"
     >
-      Planning guidance
+      <span i18n="planning advice|Opens the scheduling guidance panel">Planning guidance</span>
     </summary>
     @defer (when showAdvice; prefetch on hover(planning)) {
       <div class="mt-1 space-y-2">
+        <section *appCanPlan [title]="guidanceTitle">
+          <p class="text-sm font-medium">{{ note }}</p>
+          <p class="text-xs text-gray-600">Log work in increments of {{ quarterHour }} hours.</p>
+          @defer (on timer(2000)) {
+            <ng-container
+              *ngComponentOutlet="
+                planningGuidance;
+                content: guidanceContent();
+                injector: detailInjector
+              "
+            />
+          } @placeholder {
+            Preparing scheduling guidance…
+          } @loading {
+            Loading scheduling guidance…
+          } @error {
+            Scheduling guidance is unavailable.
+          }
+        </section>
         <p *appSchedulingGaps="let gaps; from: task" class="text-sm text-amber-800">
           Confirm {{ gaps.join(' and ') }} before committing to the estimate.
         </p>
@@ -188,6 +236,16 @@
       </div>
     }
   </details>
+
+  @if (task.steps; as steps) {
+    @defer (hydrate on interaction) {
+      <ng-container appChecklistTone="attention">
+        <app-task-checklist [steps]="steps" />
+      </ng-container>
+    } @placeholder {
+      <p class="mt-3 text-sm text-gray-600">Preparing release checklist…</p>
+    }
+  }
 
   <section #planningStatus id="task-scheduling" class="mt-3 text-sm text-gray-600">
     <h3
@@ -224,6 +282,25 @@
       </ng-template>
     }
   </section>
+
+  <details #report class="mt-3 border-t border-gray-200 pt-2">
+    <summary
+      class="cursor-pointer text-sm font-semibold"
+      i18n="Opens the fixed-width task preview@@taskReportPreview"
+    >
+      Report preview
+    </summary>
+    @defer (on viewport({rootMargin: '100px'}); hydrate on idle(500)) {
+      <app-task-export [task]="task" />
+    } @placeholder {
+      <p class="text-xs text-gray-600">Preparing the report preview…</p>
+    } @loading (minimum 2s) {
+      <p class="text-xs text-gray-600" role="status">Loading the report preview…</p>
+    }
+    <a class="text-xs text-indigo-700 underline" href="#task-scheduling"
+      >&#x2190; Back to scheduling</a
+    >
+  </details>
 
   @defer (on viewport; prefetch on idle; hydrate never) {
     <pre class="mt-2 overflow-x-auto bg-gray-50 p-2 text-xs">{{ task | json }}</pre>

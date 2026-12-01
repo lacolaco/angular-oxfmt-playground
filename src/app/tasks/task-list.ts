@@ -8,6 +8,7 @@ import { Task } from './task';
   templateUrl: './task-list.html',
 })
 export class TaskList {
+  readonly compact = input(false);
   readonly tasks = input.required<Task[]>();
   readonly selectedId = input<number | null>(null);
   readonly selected = output<Task>();

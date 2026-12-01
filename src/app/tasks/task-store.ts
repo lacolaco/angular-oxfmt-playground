@@ -5,6 +5,7 @@ export interface TaskComment {
   id: number;
   message: string;
   postedAt: Date;
+  author?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -19,6 +20,10 @@ export class TaskStore {
       assignee: { name: 'Alice' },
       tags: ['docs', 'release'],
       estimateHours: 3,
+      steps: [
+        { title: 'Collect merged changes', children: [{ title: 'Flag breaking changes' }] },
+        { title: 'Send the draft for review' },
+      ],
     },
     {
       id: 2,
@@ -45,10 +50,10 @@ export class TaskStore {
   readonly doneCount = computed(() => this.tasks().filter((t) => t.status === 'done').length);
   readonly comments = signal<Record<number, readonly TaskComment[]>>({});
 
-  addComment(taskId: number, message: string) {
+  addComment(taskId: number, message: string, author = '') {
     this.comments.update((threads) => {
       const thread = threads[taskId] ?? [];
-      const comment = { id: thread.length + 1, postedAt: new Date(), message };
+      const comment = { id: thread.length + 1, postedAt: new Date(), message, author };
       return { ...threads, [taskId]: [comment, ...thread] };
     });
   }

@@ -1,0 +1,55 @@
+<div class="flex flex-wrap items-end gap-2">
+  <label class="min-w-36 flex-1">
+    Search tasks
+    <input
+      #searchField
+      type="search"
+      class="block w-full rounded border border-gray-300 px-2 py-1"
+      placeholder="Title or tag"
+      [formControl]="field"
+      (input.debounce.500)="searchFrom(searchField)"
+      (keyup.meta.enter)="searchFrom(searchField)"
+    />
+  </label>
+  @if (field.value || query()) {
+    <app-search-reset
+      variation="primary"
+      [style.--board-accent]="'var(--color-indigo-700)'"
+      (reset)="clear()"
+    />
+  }
+  <button
+    appBoardDensity
+    type="button"
+    class="rounded border border-gray-300 px-2 py-1 focus-visible:outline-[var(--board-focus)] [&.active]:font-semibold"
+    [(checked)]="compact"
+    (checkedChange)="closeShortcuts()"
+  >
+    Compact rows
+  </button>
+</div>
+<details #searchFields class="mt-1 text-xs text-gray-600">
+  <summary class="cursor-pointer">Search fields</summary>
+  <fieldset [formArray]="fields" (change)="updateFields()" class="flex gap-3">
+    <legend class="sr-only">Match tasks by</legend>
+    <label><input type="checkbox" formControlName="0" /> Title</label>
+    <label><input type="checkbox" formControlName="1" /> Tags</label>
+  </fieldset>
+</details>
+<div class="mt-1 flex items-baseline justify-between gap-2 text-xs text-gray-600">
+  <app-search-status
+    aria-live="polite"
+    class="group-data-[searching=true]/search:text-indigo-700"
+    [query]="query()"
+    [enabled]="!!(fields.value[0] || fields.value[1])"
+  />
+  <button type="button" (click)="shortcuts.set(!shortcuts())" [attr.aria-expanded]="shortcuts()">
+    Keyboard shortcuts
+  </button>
+</div>
+@if (shortcuts()) {
+  <ul class="mt-1 list-inside list-disc text-xs text-gray-600">
+    <li class="board-shortcut"><kbd>Ctrl+Space</kbd> focuses search from the board.</li>
+    <li class="board-shortcut"><kbd>Command+Enter</kbd> applies search immediately.</li>
+  </ul>
+}

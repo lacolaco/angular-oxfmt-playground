@@ -7,13 +7,22 @@
     <app-task-summary [tasks]="filtered()" />
   }
 </header>
-<main class="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+<main
+  class="grid grid-cols-1 items-start gap-4 md:grid-cols-2"
+  (keydown.control.space)="boardSearch.focusFromShortcut()"
+>
   <section
     #taskList
     id="task-list"
     tabindex="-1"
     (keydown.code.alt.shift.keyX)="showCreate ||= true; createTask.focusTitle()"
   >
+    <app-board-search
+      #boardSearch
+      [(query)]="search"
+      [(compact)]="compact"
+      (fieldsChange)="searchFields.set($event)"
+    />
     <app-task-filter [(status)]="status" />
     <button
       #createToggle
@@ -30,10 +39,11 @@
     </button>
     <span class="ml-2 text-xs text-gray-600">Focus title: Alt+Shift+X</span>
     <div [hidden]="!showCreate" (keydown.escape)="showCreate &&= false; createToggle.focus()">
-      <app-task-create #createTask (created)="selectCreated($event)" />
+      <app-task-create #createTask (created)="boardSearch.clear(false); selectCreated($event)" />
     </div>
     <app-task-list
       [tasks]="filtered()"
+      [compact]="compact()"
       [selectedId]="selectedId()"
       (selected)="selectTask($event)"
     />
@@ -43,7 +53,7 @@
   } @else {
     <p
       class="w-[calc(100%-2rem)] text-gray-500"
-      animate.enter="motion-safe:animate-[task-in_150ms_ease-out]"
+      animate.enter="motion-safe:animate-[task-in_150ms_ease-out] motion-safe:will-change-transform"
       animate.leave="motion-safe:animate-[task-out_150ms_ease-in]"
       i18n="@@selectTask"
     >

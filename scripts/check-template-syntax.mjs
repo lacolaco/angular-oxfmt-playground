@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const syntax = [
@@ -31,7 +32,7 @@ const syntax = [
     'static class, class map, and class toggle on one element',
     /<li\b(?=(?:[^<>"']|"[^"]*"|'[^']*')*\sclass=")(?=(?:[^<>"']|"[^"]*"|'[^']*')*\s\[class\]=")(?:[^<>"']|"[^"]*"|'[^']*')*\s\[class\.[\w-]+\]="/,
   ],
-  ['binding', 'long static utility list', /\bclass="[^"\n]{101,}"/],
+  ['binding', 'long static utility list', /\bclass="[^"\n{}]{101,}(?:"|\{\{)/],
   ['binding', 'class map with variant key', /\[class\]="\s*\{[^"]*'md:[\w-]+':/],
   ['binding', 'class map with slash key', /\[class\]="\s*\{[^"]*'bg-red-500\/10':/],
   ['binding', 'individual variant class binding', /\[class\.md:flex\]="[^"]+"/],
@@ -152,7 +153,7 @@ const syntax = [
   ],
   ['defer', 'viewport scroll margin', /on viewport\(\{[^}]*\bscrollMargin:\s*'50px'/],
   ['defer', 'viewport threshold', /on viewport\(\{[^}]*\bthreshold:\s*0\.5/],
-  ['defer', 'on interaction', /@defer\s*\(\s*on interaction\s*\)/],
+  ['defer', 'on interaction', /@defer\s*\(\s*on interaction\s*[;)]/],
   ['defer', 'on interaction with a reference', /\bon interaction\(activityToggle\)/],
   ['defer', 'on hover', /@defer\s*\(\s*on hover\s*;/],
   ['defer', 'on hover with a reference', /\bon hover\(activityToggle\)/],
@@ -190,7 +191,7 @@ const syntax = [
     /@boundary\s*\{[\s\S]*?\}\s*@error\s*\(let err;[^\n]+\)\s*\{[\s\S]*?\}\s*@error\s*\{/,
   ],
 
-  ['expressions', 'number literal', /@let days\s*=\s*estimate\s*\/\s*8;/],
+  ['expressions', 'number literal', /@let quarterHour\s*=\s*0\.25;/],
   ['expressions', 'boolean literal', /\(keydown\.code[^"]+="showCreate\s*\|\|=\s*true\b/],
   ['expressions', 'null literal', /\[style\]="\s*\{[^"]+:\s*null\s*\}/],
   ['expressions', 'undefined literal', /@let due\s*=\s*task\.dueDate\s*\?\?\s*undefined;/],
@@ -200,7 +201,7 @@ const syntax = [
   ['expressions', 'tagged template literal', /\[aria-label\]="accessibleLabel\x60[^"]+\x60"/],
   ['expressions', 'any escape hatch', /\$any\(\$event\.target\)/],
   ['expressions', 'subtraction', /@let delta\s*=\s*estimate\s*-\s*task\(\)\.estimateHours;/],
-  ['expressions', 'division', /@let days\s*=\s*estimate\s*\/\s*8;/],
+  ['expressions', 'division', /@let days\s*=\s*estimate\s*\/\s*workdayHours\(\);/],
   ['expressions', 'remainder', /@if\s*\(estimate\s*%\s*0\.25\b/],
   ['expressions', 'exponentiation', /\[title\]="[^"]*scratch\.hours\s*\*\*\s*operand/],
   ['expressions', 'nested ternary', /\?\s*'[^']+'\s*:\s*\(?\s*[^?"{}]+\?\s*'[^']+'\s*:\s*'[^']+'/],
@@ -268,7 +269,7 @@ const syntax = [
   [
     'templates',
     'non-bindable interpolation text',
-    /\bngNonBindable>[^}]*\{\{\s*task\.title\s*\}\}/,
+    /\bngNonBindable\s*>[^}]*\{\{\s*task\.title\s*\}\}/,
   ],
   [
     'templates',
@@ -294,7 +295,7 @@ const syntax = [
   [
     'templates',
     'structural microsyntax with of, index alias and trackBy',
-    /<p\s+\*appCommentPreview="let comment of [^"]+;\s*index as i;\s*trackBy:\s*commentKey;/,
+    /<p\s+\*appCommentPreview="\s*let comment of [^"]+;\s*index as i;\s*trackBy:\s*commentKey;/,
   ],
   [
     'templates',
@@ -369,7 +370,7 @@ const syntax = [
   [
     'animations',
     'static enter with arbitrary Tailwind animation utility',
-    /\banimate\.enter="motion-safe:animate-\[task-in_[^"]+\]"/,
+    /\banimate\.enter="motion-safe:animate-\[task-in_[^"]+?\](?:\s|")/,
   ],
   ['animations', 'bound enter animation', /\[animate\.enter\]="[^"]+"/],
   [
@@ -393,7 +394,233 @@ const syntax = [
   ['forms', 'reactive nested group', /\bformGroupName="effort"/],
   ['forms', 'reactive named array', /\bformArrayName="tags"/],
   ['forms', 'reactive indexed control', /\[formControlName\]="i"/],
-].map(([group, form, pattern]) => ({ group, form, pattern }));
+
+  ['template overview', 'literal @ via named entity', /&commat;/],
+  ['template overview', 'literal @ via numeric entity', /&#64;/],
+  ['event listeners', 'key modifier: control', /\(keydown\.control\.space\)="[^"]+"/],
+  ['event listeners', 'key modifier: meta', /\(keyup\.meta\.enter\)="[^"]+"/],
+  ['event listeners', 'global target: window', /'\(window:click\)':/, 'metadata'],
+  ['event listeners', 'global target: document', /'\(document:click\)':/, 'metadata'],
+  ['event listeners', 'global target: body', /'\(body:click\)':/, 'metadata'],
+  ['event listeners', 'extend event handling in a template', /\(input\.debounce\.500\)="[^"]+"/],
+  [
+    'event listeners',
+    'extend event handling in a host binding',
+    /'\(click\.debounce\.500\)':/,
+    'metadata',
+  ],
+  ['control flow', 'exhaustive type checking with a union expression', /@default never\(\w+\);/],
+  ['programmatic rendering', 'text-only leaf content', /^\s*[A-Z][^<>{}\r\n]+\.\s*$/],
+  [
+    'expression syntax',
+    'assignment inside an arrow function in a binding',
+    /\[title\]="[^"]*=>\s*\(\w+\.\w+\s*=\s*[^)]+\)/,
+  ],
+  [
+    'expression syntax',
+    'assignment inside an arrow function in interpolation',
+    /\{\{\s*\w+\([^}]*=>\s*\(\w+\.\w+\s*=\s*[^)]+\)/,
+  ],
+  [
+    'expression syntax',
+    'safe navigation migration',
+    /\{\{\s*\$safeNavigationMigration\(\w+\.\w+\?\.\w+\)/,
+  ],
+  [
+    'pipes: operator precedence',
+    'pipe after string concatenation',
+    /\{\{\s*'[^']+'\s*\+\s*\w+\.\w+\s*\|\s*uppercase\s*\}\}/,
+  ],
+  [
+    'pipes: operator precedence',
+    'pipe after a parenthesized conditional',
+    /\{\{\s*\([^{}]+\?[^{}]+:[^{}]+\)\s*\|\s*uppercase\s*\}\}/,
+  ],
+  ['variables', 'let with string concatenation', /@let \w+\s*=\s*'[^']+'\s*\+\s*\w+\.\w+;/],
+  ['variables', 'let with a number literal as its value', /@let \w+\s*=\s*\d+(?:\.\d+)?;/],
+  [
+    'variables',
+    'let with a multiline string concatenation',
+    /@let \w+\s*=\s*\n\s*'[^']+'\s*\+\s*\n\s*'[^']+';/,
+  ],
+  ['whitespace', 'preserveWhitespaces', /\bpreserveWhitespaces:\s*true\b/, 'metadata'],
+  ['whitespace', 'consecutive spaces in a preformatted preview', /<pre\b[^>]*>\s*Hours {2,}Status/],
+  ['component selectors', 'attribute selector on a native button', /<button\s+appBoardDensity\b/],
+  ['template fragments', 'bare template fragment', /<ng-template>\s*<p>Schedule time for review/],
+  [
+    'template fragments',
+    'recursive template outlet inheriting the outlet injector',
+    /<ng-template #node\b[\s\S]*?\*ngTemplateOutlet="node;\s*context:\s*\{\s*\$implicit:\s*\w+\.children\s*\};\s*injector:\s*'outlet'"/,
+  ],
+  ['template fragments', 'structural directive without a value', /<section\s+\*appCanPlan(?=\s|>)/],
+  [
+    'ng-container',
+    'static directive input for injection',
+    /<ng-container\s+appChecklistTone="attention"/,
+  ],
+  ['deferred loading', 'loading block without parameters', /@loading\s*\{/],
+  [
+    'deferred loading',
+    'viewport options with an implied trigger',
+    /on viewport\(\{rootMargin:\s*'100px'\}\)/,
+  ],
+  ['deferred loading', 'timer trigger without a unit', /on timer\(\d+\)/],
+  [
+    'deferred loading',
+    'text-only placeholder, loading, and error bodies',
+    /@placeholder\s*\{\s*[^<{}]+\}\s*@loading\s*\{\s*[^<{}]+\}\s*@error\s*\{\s*[^<{}]+\}/,
+  ],
+  ['deferred loading', 'loading with only a minimum duration', /@loading\s*\(minimum 2s\)/],
+  [
+    'deferred loading',
+    'loading with minimum before after',
+    /@loading\s*\(minimum 1s;\s*after 500ms\)/,
+  ],
+  ['incremental hydration', 'hydrate on idle with a timeout', /hydrate on idle\(500\)/],
+  [
+    'incremental hydration',
+    'hydrate on interaction without a regular trigger',
+    /@defer\s*\(hydrate on interaction\)/,
+  ],
+  [
+    'hydration',
+    'skip hydration on a component instance',
+    /<app-[\w-]+\s+[^<>]*\bngSkipHydration\b/,
+  ],
+  ['hydration', 'skip hydration through host metadata', /\bngSkipHydration:\s*'true'/, 'metadata'],
+  ['host elements', 'host attribute binding', /'\[attr\.[\w-]+\]':\s*'[^']+'/, 'metadata'],
+  ['host elements', 'host class binding', /'\[class\.[\w-]+\]':\s*'[^']+'/, 'metadata'],
+  [
+    'host elements',
+    'host style binding with a backtick-delimited conditional',
+    /'\[style\.background\]':\s*\x60[^\x60]+\?[^\x60]+:[^\x60]+\x60/,
+    'metadata',
+  ],
+  ['host elements', 'host DOM property binding', /'\[tabIndex\]':\s*'[^']+'/, 'metadata'],
+  [
+    'host elements',
+    'host native event with an event argument',
+    /'\(keydown\)':\s*'[^']*\(\$event\)'/,
+    'metadata',
+  ],
+  [
+    'host elements',
+    'host event with a physical key modifier',
+    /'\(keydown\.code\.Enter\)':/,
+    'metadata',
+  ],
+  [
+    'host elements',
+    'host binding expression with a double-quoted literal',
+    /'\[style\.background-color\]':\s*'[^']*"[^"]+"[^']*'/,
+    'metadata',
+  ],
+  ['host elements', 'HostBinding decorator', /@HostBinding\('attr\.[\w-]+'\)/, 'metadata'],
+  [
+    'host elements',
+    'HostListener decorator with event argument',
+    /@HostListener\('keydown',\s*\['\$event'\]\)/,
+    'metadata',
+  ],
+  ['host elements', 'host CSS custom property binding', /'\[style\.--[\w-]+\]':/, 'metadata'],
+  [
+    'host elements',
+    'CSS custom property binding on a child component',
+    /<app-[\w-]+\b[^<>]*\[style\.--[\w-]+\]="/,
+  ],
+  [
+    'host elements',
+    'static host element attribute on a component',
+    /<app-search-reset\s+variation="primary"/,
+  ],
+  ['component selectors', 'class selector on a list item', /<li class="board-shortcut">/],
+  [
+    'component inputs',
+    'number literal as the whole value of a component input',
+    /<app-[\w-]+\b[^<>]*\[\w+\]="\d+(?:\.\d+)?"/,
+  ],
+  ['component outputs', 'implicit model change event', /\(checkedChange\)="[^"]+"/],
+  ['component styling', 'style element in a template', /<style>\s*\.export-preview/],
+  ['component styling', 'external style link in a template', /<link rel="stylesheet" href="[^"]+"/],
+  [
+    'programmatic rendering',
+    'component outlet with projected content',
+    /\*ngComponentOutlet="\s*planningGuidance;\s*content:\s*guidanceContent\(\)/,
+  ],
+  [
+    'programmatic rendering',
+    'component outlet with a custom injector',
+    /\*ngComponentOutlet="[^"]*;\s*injector:\s*detailInjector/,
+  ],
+  [
+    'attribute directives',
+    'string literal as the whole value of a directive input',
+    /\[appHighlight\]="'[^']+'"/,
+  ],
+  [
+    'attribute directives',
+    'ngNonBindable and a binding on the same element',
+    /<p\b[^<>]*\[appHighlight\]="[^"]+"[^<>]*\bngNonBindable\b/,
+  ],
+  [
+    'structural directives',
+    'of with an array literal and an as alias',
+    /\*appEffortSteps="let \w+ of \[\d+,\s*\d+,\s*\d+\] as \w+/,
+  ],
+  [
+    'structural directives',
+    'of with an array literal, an as alias, an index alias, and trackBy',
+    /\*appCommentPreview="\s*let \w+ of \[\.\.\.\w+\] as \w+;\s*index as \w+;\s*trackBy:\s*\w+/,
+  ],
+  [
+    'internationalization',
+    'translation meaning and description without a custom ID',
+    /\bi18n="[^"|@]+\|[^"|@]+"/,
+  ],
+  [
+    'internationalization',
+    'translation description and custom ID without a meaning',
+    /\bi18n="[^"|@]+@@[^"|@]+"/,
+  ],
+  ['character references', 'decimal numeric character reference', /&#8594;/],
+  ['character references', 'hexadecimal character reference', /&#x2190;/i],
+  ['character references', 'named nonbreaking space entity', /&nbsp;/],
+  ['animations', 'space-separated static enter animation classes', /\banimate\.enter="\S+ +\S+"/],
+  [
+    'attribute interpolation',
+    'interpolation in a static style attribute',
+    /\bstyle="--index:\s*\{\{\s*\$index\s*\}\}"/,
+  ],
+  [
+    'attribute interpolation',
+    'static class and interpolated conditional class',
+    /\bclass="[^"{}]+ \{\{\s*compact\(\)\s*\?\s*'[^']+'\s*:\s*'[^']+'\s*\}\}"/,
+  ],
+  ['forms', 'standalone reactive form control binding', /\[formControl\]="field"/],
+  ['forms', 'reactive form array binding', /\[formArray\]="fields"/],
+  [
+    'forms',
+    'ngModel options with updateOn blur',
+    /\[ngModelOptions\]="\s*\{\s*updateOn:\s*'blur'\s*\}\s*"/,
+  ],
+  ['forms', 'ngModelChange output', /\(ngModelChange\)="[^"]+"/],
+  ['forms', 'native form validation', /<form\s+ngNativeValidate\b/],
+  [
+    'deferred loading',
+    'interaction trigger with viewport prefetch',
+    /@defer\s*\(on interaction;\s*prefetch on viewport\)/,
+  ],
+  [
+    'internationalization',
+    'select ICU nested in the plural other case',
+    /other\s*\{\s*\{completion,\s*select,/,
+  ],
+  [
+    'expression contexts',
+    'unary plus in an event handler argument',
+    /\(click\)="\w+\(\+\d+(?:\.\d+)?\)"/,
+  ],
+].map(([group, form, pattern, scope = 'template']) => ({ group, form, pattern, scope }));
 
 function* appFiles(folder) {
   for (const entry of readdirSync(folder, { withFileTypes: true }).sort((a, b) =>
@@ -426,26 +653,64 @@ function* templatesIn(path) {
   }
 }
 
-const templates = [...appFiles(join(root, 'src/app'))].flatMap((path) =>
+function* metadataIn(path) {
+  if (!path.endsWith('.ts')) return;
+
+  const source = readFileSync(path, 'utf8');
+  const parsed = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
+  const segment = (node) => ({ source, offset: node.getStart(parsed), text: node.getText(parsed) });
+  for (const statement of parsed.statements) {
+    if (!ts.isClassDeclaration(statement)) continue;
+    for (const decorator of ts.getDecorators(statement) ?? []) {
+      if (!ts.isCallExpression(decorator.expression)) continue;
+      const {
+        expression,
+        arguments: [options],
+      } = decorator.expression;
+      if (!/^(Component|Directive)$/.test(expression.getText(parsed))) continue;
+      if (!options || !ts.isObjectLiteralExpression(options)) continue;
+      for (const property of options.properties) {
+        if (property.name && /^(host|preserveWhitespaces)$/.test(property.name.getText(parsed))) {
+          yield segment(property);
+        }
+      }
+    }
+    for (const member of statement.members) {
+      if (!ts.canHaveDecorators(member)) continue;
+      for (const decorator of ts.getDecorators(member) ?? []) {
+        if (/^@Host(?:Binding|Listener)\(/.test(decorator.getText(parsed))) {
+          yield segment(decorator);
+        }
+      }
+    }
+  }
+}
+
+const paths = [...appFiles(join(root, 'src/app'))];
+const templates = paths.flatMap((path) =>
   [...templatesIn(path)].map(({ source, offset, html }) => ({
     path: relative(root, path),
     source,
     offset,
-    html: html.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\r\n]/g, ' ')),
+    text: html.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\r\n]/g, ' ')),
   })),
+);
+
+const metadata = paths.flatMap((path) =>
+  [...metadataIn(path)].map((segment) => ({ ...segment, path: relative(root, path) })),
 );
 
 let previousGroup;
 const missing = [];
-for (const { group, form, pattern } of syntax) {
+for (const { group, form, pattern, scope } of syntax) {
   if (group !== previousGroup) {
     console.log('\n' + group);
     previousGroup = group;
   }
 
   let location;
-  for (const template of templates) {
-    const match = pattern.exec(template.html);
+  for (const template of scope === 'metadata' ? metadata : templates) {
+    const match = pattern.exec(template.text);
     if (match) {
       const line = template.source.slice(0, template.offset + match.index).split('\n').length;
       location = template.path + ':' + line;

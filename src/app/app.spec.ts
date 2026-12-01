@@ -1,10 +1,12 @@
 import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
+import { boardEventPlugin } from './tasks/debounce-event';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [boardEventPlugin],
     }).compileComponents();
   });
 
@@ -43,6 +45,50 @@ describe('App', () => {
     expect(board.querySelector('img')?.alt).toBe('Avatar for Alice');
   });
 
+  it('debounces task search and clears the results from the reset button', async () => {
+    TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const board: HTMLElement = fixture.nativeElement;
+    const search = board.querySelector<HTMLInputElement>('input[type="search"]')!;
+
+    search.value = 'dependencies';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    search.value = 'release';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(board.querySelectorAll('[role="option"]')).toHaveLength(3);
+
+    await new Promise((resolve) => setTimeout(resolve, 520));
+    await fixture.whenStable();
+    expect(board.querySelectorAll('[role="option"]')).toHaveLength(1);
+    expect(board.querySelector('[role="option"]')?.textContent).toContain(
+      'Write the release notes',
+    );
+
+    board.querySelector<HTMLInputElement>('input[formControlName="0"]')!.click();
+    await fixture.whenStable();
+    expect(board.querySelectorAll('[role="option"]')).toHaveLength(1);
+
+    board.querySelector<HTMLInputElement>('input[formControlName="1"]')!.click();
+    await fixture.whenStable();
+    expect(board.querySelectorAll('[role="option"]')).toHaveLength(0);
+
+    board.querySelector<HTMLButtonElement>('app-search-reset button')!.click();
+    await new Promise((resolve) => setTimeout(resolve, 520));
+    await fixture.whenStable();
+    expect(board.querySelectorAll('[role="option"]')).toHaveLength(3);
+    expect(search.value).toBe('');
+
+    search.blur();
+    board
+      .querySelector('[role="option"]')!
+      .dispatchEvent(
+        new KeyboardEvent('keydown', { key: ' ', code: 'Space', ctrlKey: true, bubbles: true }),
+      );
+    expect(document.activeElement).toBe(search);
+  });
+
   it('adds and selects a task with the Signal Form', async () => {
     TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
     const fixture = TestBed.createComponent(App);
@@ -72,6 +118,28 @@ describe('App', () => {
       await block.render(DeferBlockState.Complete);
     }
     await fixture.whenStable();
+
+    expect(board.querySelector('app-task-checklist li li')?.textContent).toContain(
+      'Flag breaking changes',
+    );
+    expect(board.querySelector('app-task-export pre')?.textContent).toContain(
+      'Hours         Status',
+    );
+
+    const guidance = [...board.querySelectorAll('summary')].find(
+      (summary) => summary.textContent?.trim() === 'Planning guidance',
+    )!;
+    guidance.click();
+    await fixture.whenStable();
+    for (const block of await fixture.getDeferBlocks()) {
+      for (const child of await block.getDeferBlocks()) {
+        await child.render(DeferBlockState.Complete);
+      }
+    }
+    await fixture.whenStable();
+    expect(board.querySelector('app-planning-guidance')?.textContent).toContain(
+      'Schedule time for review',
+    );
 
     const hours = board.querySelector<HTMLInputElement>('input[formControlName="hours"]')!;
     hours.value = '4';

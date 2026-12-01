@@ -1,7 +1,22 @@
-import { Component, Injector, inject, input, linkedSignal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  Injector,
+  TemplateRef,
+  ViewContainerRef,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  viewChild,
+} from '@angular/core';
 import {
   CurrencyPipe,
   DatePipe,
+  DecimalPipe,
   JsonPipe,
   NgComponentOutlet,
   NgTemplateOutlet,
@@ -14,18 +29,40 @@ import { TaskStore } from './task-store';
 import { TaskAvatar } from './task-avatar';
 import { TaskComments } from './task-comments';
 import { SchedulingGaps } from './scheduling-gaps';
-import { PlanningNote, PriorityNote } from './planning-notes';
+import { PlanningGuidance, PlanningNote, PriorityNote } from './planning-notes';
 import { TaskPanel } from './task-panel';
 import { TaskPlan } from './task-plan';
+import { ChecklistTone, TaskChecklist } from './task-checklist';
+import { TaskExport } from './task-export';
+
+@Directive({ selector: '[appCanPlan]' })
+class CanPlan {
+  constructor() {
+    const task = inject(TaskDetail).task;
+    const view = inject(TemplateRef);
+    const container = inject(ViewContainerRef);
+    effect(() => {
+      if (task().status === 'done') {
+        container.clear();
+      } else if (!container.length) {
+        container.createEmbeddedView(view);
+      }
+    });
+  }
+}
 
 type ClipboardState =
-  { kind: 'idle' | 'copying' | 'copied' } | { kind: 'failed'; error: ClipboardCopyError };
+  | { kind: 'idle' }
+  | { kind: 'copying' }
+  | { kind: 'copied' }
+  | { kind: 'failed'; error: ClipboardCopyError };
 
 @Component({
   selector: 'app-task-detail',
   imports: [
     CurrencyPipe,
     DatePipe,
+    DecimalPipe,
     JsonPipe,
     NgComponentOutlet,
     NgTemplateOutlet,
@@ -36,7 +73,12 @@ type ClipboardState =
     SchedulingGaps,
     TaskPanel,
     TaskPlan,
+    CanPlan,
+    ChecklistTone,
+    TaskChecklist,
+    TaskExport,
   ],
+  host: { '(body:click)': 'closeReport($event)' },
   templateUrl: './task-detail.html',
 })
 export class TaskDetail {
@@ -44,6 +86,17 @@ export class TaskDetail {
   protected readonly store = inject(TaskStore);
   protected readonly detailInjector = inject(Injector);
   protected readonly hourlyRate = 8000;
+  private readonly guidance = viewChild(TemplateRef);
+  private readonly report = viewChild.required<ElementRef<HTMLDetailsElement>>('report');
+  private readonly destroy = inject(DestroyRef);
+  protected readonly planningGuidance = PlanningGuidance;
+  protected readonly guidanceContent = computed(() => {
+    const fragment = this.guidance();
+    if (!fragment) return [];
+    const view = fragment.createEmbeddedView({});
+    this.destroy.onDestroy(() => view.destroy());
+    return [view.rootNodes];
+  });
   protected readonly planningNote = PlanningNote;
   protected readonly priorityNote = PriorityNote;
   protected readonly dateType = Date;
@@ -57,6 +110,17 @@ export class TaskDetail {
     source: () => this.task().id,
     computation: () => ({ kind: 'idle' }),
   });
+
+  protected closeReport(event: MouseEvent) {
+    const report = this.report().nativeElement;
+    if (report.open && event.target instanceof Node && !report.contains(event.target)) {
+      report.open = false;
+    }
+  }
+
+  protected effortLabel(update: (effort: { hours: number }) => number) {
+    return update({ hours: this.task().estimateHours });
+  }
 
   protected joinTags(...tags: string[]) {
     return tags.join(', ');

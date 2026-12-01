@@ -1,4 +1,21 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
+import { TaskStore } from './task-store';
+
+@Component({
+  selector: 'app-planning-guidance',
+  template: `
+    <div class="rounded bg-indigo-50 p-2 text-sm text-indigo-800">
+      <ng-content />
+      <p>{{ openTasks() }} tasks on the board remain open on this board.</p>
+    </div>
+  `,
+})
+export class PlanningGuidance {
+  private readonly store = inject(TaskStore);
+  protected openTasks() {
+    return this.store.tasks().length - this.store.doneCount();
+  }
+}
 
 @Component({
   selector: 'app-priority-note',

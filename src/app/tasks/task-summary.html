@@ -1,5 +1,6 @@
 @let total = tasks().length;
 @let finished = tasks() | countTasks: (task) => task.status === 'done';
+@let completion = finished === total ? 'complete' : 'unfinished';
 @let remaining = tasks().filter((task) => task.status !== 'done').length;
 @let urgency = highest();
 @defer {
@@ -17,7 +18,12 @@
     two {Two tasks shown.}
     few {{{total | number}} tasks shown.}
     many {{{total | number}} tasks shown.}
-    other {{{total | number}} tasks shown.}
+    other {
+      {completion, select,
+        complete {{{total | number}} tasks shown. All are complete.}
+        other {{{total | number}} tasks shown.}
+      }
+    }
   }
   {urgency, select,
     HIGH {

@@ -11,19 +11,26 @@
   <ol class="my-2 space-y-2">
     @for (comment of thread | slice: 0 : limit; track comment.id; let i = $index) {
       <li class="rounded bg-gray-50 px-2 py-1 text-sm">
-        <div class="text-xs text-gray-600">
+        <div class="text-xs text-gray-600" [appHighlight]="'var(--color-amber-50)'">
           <span class="sr-only">Comment {{ i + 1 }}</span>
-          You · {{ comment.postedAt | date: 'EEE, MMM d, HH:mm' | uppercase }}
+          {{ comment.author || 'You' }} ·
+          {{ comment.postedAt | date: 'EEE, MMM d, HH:mm' | uppercase }}
         </div>
         <p class="whitespace-pre-wrap">{{ comment.message }}</p>
       </li>
     }
   </ol>
   <p
-    *appCommentPreview="let comment of thread; index as i; trackBy: commentKey; after: limit"
+    *appCommentPreview="
+      let comment of [...thread] as previews;
+      index as i;
+      trackBy: commentKey;
+      after: limit
+    "
     class="text-xs text-gray-600"
   >
-    Next: comment {{ i + 1 }}, posted {{ comment.postedAt | date: 'MMM d, HH:mm' }}
+    Next: comment {{ i + 1 }} of {{ previews.length }}, posted
+    {{ comment.postedAt | date: 'MMM d, HH:mm' }}
     <span class="block truncate">{{ comment.message }}</span>
   </p>
   @if (thread.length > 2) {
@@ -46,6 +53,17 @@
 }
 <form #commentForm="ngForm" class="mt-2 space-y-1" (ngSubmit)="post(commentForm)">
   <label class="block text-sm">
+    Display name (optional)
+    <input
+      name="author"
+      class="block rounded border border-gray-300 px-2 py-1"
+      maxlength="40"
+      [ngModel]="author()"
+      [ngModelOptions]="{ updateOn: 'blur' }"
+      (ngModelChange)="author.set($event)"
+    />
+  </label>
+  <label class="block text-sm">
     Comment
     <textarea
       #messageInput
@@ -60,9 +78,15 @@
       maxlength="500"
     ></textarea>
   </label>
-  <p id="comment-format" class="text-xs text-gray-600" ngNonBindable>
+  <p
+    id="comment-format"
+    class="text-xs text-gray-600"
+    [appHighlight]="'var(--color-sky-50)'"
+    ngNonBindable
+  >
     Comments are plain text. Template snippets such as <code>{{ task.title }}</code> appear as
-    written.
+    written. Handles like <code>&commat;alex</code> and addresses like
+    <code>alex&#64;example.com</code> also stay as typed.
   </p>
   @if (messageModel.touched && !/\S/.test(draft())) {
     <p class="text-sm text-red-700">Enter a comment before posting.</p>

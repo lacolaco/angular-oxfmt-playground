@@ -1,6 +1,7 @@
 import { Component, inject, input, linkedSignal, untracked } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
+import { EffortPresets } from './effort-presets';
 import { Task } from './task';
 import { TaskStore } from './task-store';
 
@@ -12,11 +13,12 @@ interface EstimateCalculator {
 
 @Component({
   selector: 'app-task-plan',
-  imports: [DecimalPipe, ReactiveFormsModule],
+  imports: [DecimalPipe, EffortPresets, ReactiveFormsModule],
   templateUrl: './task-plan.html',
 })
 export class TaskPlan {
   readonly task = input.required<Task>();
+  readonly workdayHours = input.required<number>();
   private readonly store = inject(TaskStore);
   protected readonly maxHours = 80;
   protected readonly plan = linkedSignal({

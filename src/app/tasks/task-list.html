@@ -16,11 +16,14 @@
     let i = $index, first = $first, last = $last, even = $even, odd = $odd, count = $count
   ) {
     <li
-      class="flex cursor-pointer items-center gap-2 border-gray-300 p-2 outline-offset-2 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-indigo-600"
+      class="flex cursor-pointer items-center gap-2 border-gray-300 px-2 outline-offset-2 [animation-delay:min(calc(var(--index)*20ms),100ms)] hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-indigo-600"
+      style="--index: {{ $index }}"
       role="option"
       [attr.aria-selected]="task.id === selectedId()"
       [aria-label]="task.title + ', task ' + (i + 1) + ' of ' + count"
       [class]="{
+        'py-1': compact(),
+        'py-2': !compact(),
         'text-gray-400': task.status === 'done',
         'line-through': task.status === 'done',
         'bg-indigo-50': task.id === selectedId(),
@@ -40,7 +43,9 @@
       [animate.leave]="rowLeave"
       tabindex="0"
     >
-      <span class="text-gray-500 tabular-nums">{{ i + 1 }}.</span>
+      <span class="text-gray-500 tabular-nums {{ compact() ? 'text-xs' : 'text-sm' }}"
+        >{{ i + 1 }}.</span
+      >
       <span class="flex-1">{{ task.title }}</span>
       <ng-container
         *ngTemplateOutlet="

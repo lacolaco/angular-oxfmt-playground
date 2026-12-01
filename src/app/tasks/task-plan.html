@@ -1,7 +1,7 @@
 @let estimate = plan().controls.effort.controls.hours.value ?? 0;
 @let delta = estimate - task().estimateHours;
-@let days = estimate / 8;
-<form class="space-y-2" [formGroup]="plan()" (submit)="save()">
+@let days = estimate / workdayHours();
+<form ngNativeValidate class="space-y-2" [formGroup]="plan()" (submit)="save()">
   <fieldset formGroupName="effort" class="space-y-1">
     <legend class="text-sm font-semibold" i18n="Heading for task estimates">Effort estimate</legend>
     <div class="flex flex-wrap items-end gap-2">
@@ -28,11 +28,12 @@
         type="button"
         class="rounded border px-2"
         [disabled]="estimate >= maxHours"
-        (click)="adjustHours(0.5)"
+        (click)="adjustHours(+0.5)"
       >
         +½ hour
       </button>
     </div>
+    <app-effort-presets (selected)="setHours($event)" />
     @if (estimate >= 0 && estimate <= maxHours) {
       <p class="text-xs text-gray-600">
         {{ days | number: '1.0-2' }} working days
