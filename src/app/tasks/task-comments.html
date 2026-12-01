@@ -84,9 +84,13 @@
     [appHighlight]="'var(--color-sky-50)'"
     ngNonBindable
   >
-    Comments are plain text. Template snippets such as <code>{{ task.title }}</code> appear as
-    written. Handles like <code>&commat;alex</code> and addresses like
-    <code>alex&#64;example.com</code> also stay as typed.
+    Comments are plain text. Template snippets such as
+    <code>{{ task.title }}</code>
+    appear as written. Handles like
+    <code>&commat;alex</code>
+    and addresses like
+    <code>alex&#64;example.com</code>
+    also stay as typed.
   </p>
   @if (messageModel.touched && !/\S/.test(draft())) {
     <p class="text-sm text-red-700">Enter a comment before posting.</p>

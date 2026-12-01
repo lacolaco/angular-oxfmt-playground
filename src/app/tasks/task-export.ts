@@ -3,7 +3,9 @@ import { Task } from './task';
 
 @Component({
   selector: 'app-export-legend',
-  template: ` Fixed-width columns use spaces for alignment. `,
+  template: `
+    Fixed-width columns use spaces for alignment.
+  `,
 })
 class ExportLegend {}
 

@@ -27,7 +27,9 @@ import { FormArray, FormControl, ReactiveFormsModule } from '@angular/forms';
     '(keydown)': 'keepSpaceLocal($event)',
     '(keydown.code.Enter)': 'activate($event)',
   },
-  template: ` <ng-content /> `,
+  template: `
+    <ng-content />
+  `,
 })
 class BoardDensity {
   readonly checked = model(false);
@@ -75,9 +77,9 @@ class SearchReset {
     @if (!query()) {
       <span>{{ 'No search applied' }}</span>
     } @else {
-      <span>{{
-        enabled() ? 'Search: ' + (query() | uppercase) : ('Choose a search field' | uppercase)
-      }}</span>
+      <span>
+        {{ enabled() ? 'Search: ' + (query() | uppercase) : ('Choose a search field' | uppercase) }}
+      </span>
     }
   `,
 })
@@ -88,7 +90,9 @@ class SearchStatus {
 
 @Component({
   selector: '.board-shortcut',
-  template: ` <ng-content /> `,
+  template: `
+    <ng-content />
+  `,
 })
 class BoardShortcut {}
 

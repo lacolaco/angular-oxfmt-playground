@@ -32,8 +32,14 @@
   <summary class="cursor-pointer">Search fields</summary>
   <fieldset [formArray]="fields" (change)="updateFields()" class="flex gap-3">
     <legend class="sr-only">Match tasks by</legend>
-    <label><input type="checkbox" formControlName="0" /> Title</label>
-    <label><input type="checkbox" formControlName="1" /> Tags</label>
+    <label>
+      <input type="checkbox" formControlName="0" />
+      Title
+    </label>
+    <label>
+      <input type="checkbox" formControlName="1" />
+      Tags
+    </label>
   </fieldset>
 </details>
 <div class="mt-1 flex items-baseline justify-between gap-2 text-xs text-gray-600">
@@ -53,7 +59,13 @@
 </div>
 @if (shortcuts()) {
   <ul class="mt-1 list-inside list-disc text-xs text-gray-600">
-    <li class="board-shortcut"><kbd>Ctrl+Space</kbd> focuses search from the board.</li>
-    <li class="board-shortcut"><kbd>Command+Enter</kbd> applies search immediately.</li>
+    <li class="board-shortcut">
+      <kbd>Ctrl+Space</kbd>
+      focuses search from the board.
+    </li>
+    <li class="board-shortcut">
+      <kbd>Command+Enter</kbd>
+      applies search immediately.
+    </li>
   </ul>
 }

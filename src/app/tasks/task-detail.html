@@ -75,9 +75,9 @@
         @if (task.assignee != null) {
           <app-task-avatar [name]="task.assignee!.name" />
         }
-        <span title="{{ $safeNavigationMigration(task.assignee?.name) }}">{{
-          assigneeName ?? 'Unassigned'
-        }}</span>
+        <span title="{{ $safeNavigationMigration(task.assignee?.name) }}">
+          {{ assigneeName ?? 'Unassigned' }}
+        </span>
       </dd>
       <dt class="text-gray-500">Due</dt>
       <dd>{{ due instanceof dateType ? (due | date: 'yyyy/MM/dd HH:mm') : 'No due date' }}</dd>
@@ -294,9 +294,9 @@
     } @loading (minimum 2s) {
       <p class="text-xs text-gray-600" role="status">Loading the report preview…</p>
     }
-    <a class="text-xs text-indigo-700 underline" href="#task-scheduling"
-      >&#x2190; Back to scheduling</a
-    >
+    <a class="text-xs text-indigo-700 underline" href="#task-scheduling">
+      &#x2190; Back to scheduling
+    </a>
   </details>
 
   @defer (on viewport; prefetch on idle; hydrate never) {

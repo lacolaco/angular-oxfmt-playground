@@ -43,9 +43,9 @@
       [animate.leave]="rowLeave"
       tabindex="0"
     >
-      <span class="text-gray-500 tabular-nums {{ compact() ? 'text-xs' : 'text-sm' }}"
-        >{{ i + 1 }}.</span
-      >
+      <span class="text-gray-500 tabular-nums {{ compact() ? 'text-xs' : 'text-sm' }}">
+        {{ i + 1 }}.
+      </span>
       <span class="flex-1">{{ task.title }}</span>
       <ng-container
         *ngTemplateOutlet="
@@ -64,8 +64,9 @@
           ]"
           (animate.enter)="revealIndicator($event)"
           (animate.leave)="fadeIndicator($event)"
-          >…</span
         >
+          …
+        </span>
       } @else {
         <span class="w-4"></span>
       }
@@ -79,8 +80,9 @@
               class="rounded px-1"
               [class.bg-red-500/10]="task.priority === 'high'"
               [attr.id]="'task-tag-' + i + '-' + $index"
-              >{{ tag }}</span
             >
+              {{ tag }}
+            </span>
           }
         </div>
       }
