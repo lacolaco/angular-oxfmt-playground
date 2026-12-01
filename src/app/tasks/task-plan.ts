@@ -1,5 +1,17 @@
-import { Component, inject, input, linkedSignal, untracked } from '@angular/core';
-import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  Component,
+  inject,
+  input,
+  linkedSignal,
+  untracked,
+} from '@angular/core';
+import {
+  FormArray,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { EffortPresets } from './effort-presets';
 import { Task } from './task';
@@ -29,7 +41,11 @@ export class TaskPlan {
         effort: new FormGroup({
           hours: new FormControl(task.estimateHours, {
             nonNullable: true,
-            validators: [Validators.required, Validators.min(0), Validators.max(this.maxHours)],
+            validators: [
+              Validators.required,
+              Validators.min(0),
+              Validators.max(this.maxHours),
+            ],
           }),
         }),
         tags: new FormArray(task.tags.map((tag) => this.tagControl(tag))),

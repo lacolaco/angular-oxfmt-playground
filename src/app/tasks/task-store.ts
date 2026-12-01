@@ -21,7 +21,10 @@ export class TaskStore {
       tags: ['docs', 'release'],
       estimateHours: 3,
       steps: [
-        { title: 'Collect merged changes', children: [{ title: 'Flag breaking changes' }] },
+        {
+          title: 'Collect merged changes',
+          children: [{ title: 'Flag breaking changes' }],
+        },
         { title: 'Send the draft for review' },
       ],
     },
@@ -47,13 +50,20 @@ export class TaskStore {
     },
   ]);
 
-  readonly doneCount = computed(() => this.tasks().filter((t) => t.status === 'done').length);
+  readonly doneCount = computed(
+    () => this.tasks().filter((t) => t.status === 'done').length,
+  );
   readonly comments = signal<Record<number, readonly TaskComment[]>>({});
 
   addComment(taskId: number, message: string, author = '') {
     this.comments.update((threads) => {
       const thread = threads[taskId] ?? [];
-      const comment = { id: thread.length + 1, postedAt: new Date(), message, author };
+      const comment = {
+        id: thread.length + 1,
+        postedAt: new Date(),
+        message,
+        author,
+      };
       return { ...threads, [taskId]: [comment, ...thread] };
     });
   }
@@ -81,6 +91,8 @@ export class TaskStore {
   }
 
   setStatus(id: number, status: TaskStatus) {
-    this.tasks.update((tasks) => tasks.map((t) => (t.id === id ? { ...t, status } : t)));
+    this.tasks.update((tasks) =>
+      tasks.map((t) => (t.id === id ? { ...t, status } : t)),
+    );
   }
 }

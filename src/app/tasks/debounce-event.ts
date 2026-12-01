@@ -1,6 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
-import { EVENT_MANAGER_PLUGINS, EventManagerPlugin } from '@angular/platform-browser';
+import {
+  EVENT_MANAGER_PLUGINS,
+  EventManagerPlugin,
+} from '@angular/platform-browser';
 
 @Injectable()
 class DebounceEventPlugin extends EventManagerPlugin {

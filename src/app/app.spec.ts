@@ -1,4 +1,8 @@
-import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
+import {
+  DeferBlockBehavior,
+  DeferBlockState,
+  TestBed,
+} from '@angular/core/testing';
 import { boardEventPlugin } from './tasks/debounce-event';
 import { App } from './app';
 
@@ -24,7 +28,9 @@ describe('App', () => {
   });
 
   it('renders Tailwind variant and slash class bindings on a selected task', async () => {
-    TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
+    TestBed.configureTestingModule({
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const board: HTMLElement = fixture.nativeElement;
@@ -36,21 +42,31 @@ describe('App', () => {
 
     expect(firstTask.classList.contains('md:flex-wrap')).toBe(true);
     expect(
-      [...firstTask.querySelectorAll('div')].some((el) => el.classList.contains('md:flex')),
+      [...firstTask.querySelectorAll('div')].some((el) =>
+        el.classList.contains('md:flex'),
+      ),
     ).toBe(true);
     expect(
-      [...firstTask.querySelectorAll('span')].some((el) => el.classList.contains('bg-red-500/10')),
+      [...firstTask.querySelectorAll('span')].some((el) =>
+        el.classList.contains('bg-red-500/10'),
+      ),
     ).toBe(true);
-    expect(board.querySelector('h2')?.textContent).toContain('Write the release notes');
+    expect(board.querySelector('h2')?.textContent).toContain(
+      'Write the release notes',
+    );
     expect(board.querySelector('img')?.alt).toBe('Avatar for Alice');
   });
 
   it('debounces task search and clears the results from the reset button', async () => {
-    TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
+    TestBed.configureTestingModule({
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const board: HTMLElement = fixture.nativeElement;
-    const search = board.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const search = board.querySelector<HTMLInputElement>(
+      'input[type="search"]',
+    )!;
 
     search.value = 'dependencies';
     search.dispatchEvent(new Event('input', { bubbles: true }));
@@ -66,11 +82,15 @@ describe('App', () => {
       'Write the release notes',
     );
 
-    board.querySelector<HTMLInputElement>('input[formControlName="0"]')!.click();
+    board
+      .querySelector<HTMLInputElement>('input[formControlName="0"]')!
+      .click();
     await fixture.whenStable();
     expect(board.querySelectorAll('[role="option"]')).toHaveLength(1);
 
-    board.querySelector<HTMLInputElement>('input[formControlName="1"]')!.click();
+    board
+      .querySelector<HTMLInputElement>('input[formControlName="1"]')!
+      .click();
     await fixture.whenStable();
     expect(board.querySelectorAll('[role="option"]')).toHaveLength(0);
 
@@ -81,33 +101,44 @@ describe('App', () => {
     expect(search.value).toBe('');
 
     search.blur();
-    board
-      .querySelector('[role="option"]')!
-      .dispatchEvent(
-        new KeyboardEvent('keydown', { key: ' ', code: 'Space', ctrlKey: true, bubbles: true }),
-      );
+    board.querySelector('[role="option"]')!.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: ' ',
+        code: 'Space',
+        ctrlKey: true,
+        bubbles: true,
+      }),
+    );
     expect(document.activeElement).toBe(search);
   });
 
   it('adds and selects a task with the Signal Form', async () => {
-    TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
+    TestBed.configureTestingModule({
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const board: HTMLElement = fixture.nativeElement;
-    const title = board.querySelector<HTMLInputElement>('app-task-create input')!;
+    const title = board.querySelector<HTMLInputElement>(
+      'app-task-create input',
+    )!;
     const taskTitle = 'Check the publish checklist';
     title.value = taskTitle;
     title.dispatchEvent(new Event('input', { bubbles: true }));
     board.querySelector<HTMLButtonElement>('app-task-create button')!.click();
     await fixture.whenStable();
 
-    expect(board.querySelector('[aria-selected="true"]')?.textContent).toContain(taskTitle);
+    expect(
+      board.querySelector('[aria-selected="true"]')?.textContent,
+    ).toContain(taskTitle);
     expect(board.querySelector('h2')?.textContent).toContain(taskTitle);
     expect(title.value).toBe('');
   });
 
   it('saves estimates, validates tags, and posts comments in a deferred task detail', async () => {
-    TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
+    TestBed.configureTestingModule({
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const board: HTMLElement = fixture.nativeElement;
@@ -119,9 +150,9 @@ describe('App', () => {
     }
     await fixture.whenStable();
 
-    expect(board.querySelector('app-task-checklist li li')?.textContent).toContain(
-      'Flag breaking changes',
-    );
+    expect(
+      board.querySelector('app-task-checklist li li')?.textContent,
+    ).toContain('Flag breaking changes');
     expect(board.querySelector('app-task-export pre')?.textContent).toContain(
       'Hours         Status',
     );
@@ -141,7 +172,9 @@ describe('App', () => {
       'Schedule time for review',
     );
 
-    const hours = board.querySelector<HTMLInputElement>('input[formControlName="hours"]')!;
+    const hours = board.querySelector<HTMLInputElement>(
+      'input[formControlName="hours"]',
+    )!;
     hours.value = '4';
     hours.dispatchEvent(new Event('input', { bubbles: true }));
     await fixture.whenStable();
@@ -149,20 +182,31 @@ describe('App', () => {
     await fixture.whenStable();
     expect(board.textContent).toMatch(/Effort budget:\s*4 h/);
 
-    const discussion = board.querySelector<HTMLFormElement>('app-task-comments form')!;
+    const discussion = board.querySelector<HTMLFormElement>(
+      'app-task-comments form',
+    )!;
     const message = discussion.querySelector('textarea')!;
-    for (const text of ['Draft is ready.', 'I added the release date.', 'Ready for review.']) {
+    for (const text of [
+      'Draft is ready.',
+      'I added the release date.',
+      'Ready for review.',
+    ]) {
       message.value = text;
       message.dispatchEvent(new Event('input', { bubbles: true }));
       discussion.requestSubmit();
       await fixture.whenStable();
     }
     const displayedComments = () =>
-      [...board.querySelectorAll('app-task-comments li p')].map((item) => item.textContent?.trim());
-    expect(displayedComments()).toEqual(['Ready for review.', 'I added the release date.']);
-    const more = [...board.querySelectorAll<HTMLButtonElement>('app-task-comments button')].find(
-      (button) => button.textContent?.trim() === 'Show one more',
-    )!;
+      [...board.querySelectorAll('app-task-comments li p')].map((item) =>
+        item.textContent?.trim(),
+      );
+    expect(displayedComments()).toEqual([
+      'Ready for review.',
+      'I added the release date.',
+    ]);
+    const more = [
+      ...board.querySelectorAll<HTMLButtonElement>('app-task-comments button'),
+    ].find((button) => button.textContent?.trim() === 'Show one more')!;
     more.click();
     await fixture.whenStable();
     expect(displayedComments()).toEqual([
@@ -172,12 +216,16 @@ describe('App', () => {
     ]);
     expect(message.value).toBe('');
 
-    const tag = board.querySelector<HTMLInputElement>('input[aria-label="Tag 1"]')!;
+    const tag = board.querySelector<HTMLInputElement>(
+      'input[aria-label="Tag 1"]',
+    )!;
     tag.value = 'a!!';
     tag.dispatchEvent(new Event('input', { bubbles: true }));
     await fixture.whenStable();
     expect(
-      board.querySelector<HTMLButtonElement>('app-task-plan button[type="submit"]')?.disabled,
+      board.querySelector<HTMLButtonElement>(
+        'app-task-plan button[type="submit"]',
+      )?.disabled,
     ).toBe(true);
 
     board.querySelectorAll<HTMLElement>('[role="option"]')[1].click();

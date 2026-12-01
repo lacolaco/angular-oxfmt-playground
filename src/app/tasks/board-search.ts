@@ -76,7 +76,9 @@ class SearchReset {
       <span>{{ 'No search applied' }}</span>
     } @else {
       <span>{{
-        enabled() ? 'Search: ' + (query() | uppercase) : ('Choose a search field' | uppercase)
+        enabled()
+          ? 'Search: ' + (query() | uppercase)
+          : ('Choose a search field' | uppercase)
       }}</span>
     }
   `,
@@ -99,7 +101,13 @@ export interface SearchFields {
 
 @Component({
   selector: 'app-board-search',
-  imports: [BoardDensity, BoardShortcut, ReactiveFormsModule, SearchReset, SearchStatus],
+  imports: [
+    BoardDensity,
+    BoardShortcut,
+    ReactiveFormsModule,
+    SearchReset,
+    SearchStatus,
+  ],
   host: {
     class: 'group/search mb-3 block text-sm',
     '(window:click)': 'closeOnBackdrop($event)',
@@ -119,7 +127,8 @@ export class BoardSearch {
   ]);
   protected readonly shortcuts = signal(false);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly searchField = viewChild.required<ElementRef<HTMLInputElement>>('searchField');
+  private readonly searchField =
+    viewChild.required<ElementRef<HTMLInputElement>>('searchField');
 
   private readonly searchFields =
     viewChild.required<ElementRef<HTMLDetailsElement>>('searchFields');
@@ -132,7 +141,11 @@ export class BoardSearch {
   @HostListener('keydown', ['$event'])
   protected cancelSearch(event: KeyboardEvent) {
     const field = this.searchField().nativeElement;
-    if (event.key === 'Escape' && event.target === field && (field.value || this.query())) {
+    if (
+      event.key === 'Escape' &&
+      event.target === field &&
+      (field.value || this.query())
+    ) {
       event.preventDefault();
       this.clear();
     }
@@ -159,13 +172,20 @@ export class BoardSearch {
 
   protected closeSearchFields(event: MouseEvent) {
     const fields = this.searchFields().nativeElement;
-    if (fields.open && event.target instanceof Node && !fields.contains(event.target)) {
+    if (
+      fields.open &&
+      event.target instanceof Node &&
+      !fields.contains(event.target)
+    ) {
       fields.open = false;
     }
   }
 
   protected closeOnBackdrop(event: MouseEvent) {
-    if (event.target instanceof Node && !this.host.nativeElement.contains(event.target)) {
+    if (
+      event.target instanceof Node &&
+      !this.host.nativeElement.contains(event.target)
+    ) {
       this.closeShortcuts();
     }
   }

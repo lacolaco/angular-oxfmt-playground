@@ -8,7 +8,11 @@
     <p class="text-sm text-amber-800" role="status">{{ message }}</p>
   }
 }
-<p class="text-sm text-gray-600" [attr.aria-label]="'Summary of ' + total + ' tasks'" i18n>
+<p
+  class="text-sm text-gray-600"
+  [attr.aria-label]="'Summary of ' + total + ' tasks'"
+  i18n
+>
   {total, plural,
     =0 {No tasks shown.}
     =1 {One task shown.}
@@ -42,7 +46,9 @@
       class="h-3 w-24"
       [style]="
         'accent-color: ' +
-        (finished === total ? 'var(--color-green-700)' : 'var(--color-indigo-700)')
+        (finished === total
+          ? 'var(--color-green-700)'
+          : 'var(--color-indigo-700)')
       "
       [value]="finished"
       [max]="total"
@@ -54,16 +60,24 @@
 @defer (on idle(500); hydrate on idle) {
   @switch (urgency | lowercase) {
     @case ('high') {
-      <p class="text-xs text-amber-800">Review high-priority items before planning new work.</p>
+      <p class="text-xs text-amber-800">
+        Review high-priority items before planning new work.
+      </p>
     }
     @case ('normal') {
-      <p class="text-xs text-gray-600">Normal-priority work is ready to plan.</p>
+      <p class="text-xs text-gray-600">
+        Normal-priority work is ready to plan.
+      </p>
     }
     @case ('low') {
-      <p class="text-xs text-gray-600">Only low-priority work remains in this view.</p>
+      <p class="text-xs text-gray-600">
+        Only low-priority work remains in this view.
+      </p>
     }
   }
 }
 @defer (on idle) {
-  <p class="text-xs text-gray-600">{{ totalHours() | number: '1.0-1' }} hours estimated.</p>
+  <p class="text-xs text-gray-600">
+    {{ totalHours() | number: '1.0-1' }} hours estimated.
+  </p>
 }

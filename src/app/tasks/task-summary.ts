@@ -16,7 +16,11 @@ export class TaskSummary {
     fromEvent(window, 'offline'),
   ).pipe(
     startWith(null),
-    map(() => (navigator.onLine ? null : 'You’re offline. New panels may be unavailable.')),
+    map(() =>
+      navigator.onLine
+        ? null
+        : 'You’re offline. New panels may be unavailable.',
+    ),
   );
   protected readonly totalHours = computed(() =>
     this.tasks().reduce((sum, t) => sum + t.estimateHours, 0),

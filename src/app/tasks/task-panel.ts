@@ -5,7 +5,9 @@ import { Component } from '@angular/core';
   template: `
     <section class="space-y-2">
       <header class="flex flex-wrap items-baseline justify-between gap-2">
-        <ng-content select="h2"><h2 class="text-lg font-bold">Task details</h2></ng-content>
+        <ng-content select="h2"
+          ><h2 class="text-lg font-bold">Task details</h2></ng-content
+        >
         <ng-content select="[panel-actions]" />
       </header>
       <ng-content select="dl" />

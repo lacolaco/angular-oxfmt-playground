@@ -1,4 +1,11 @@
-import { AnimationCallbackEvent, Component, Injector, inject, input, output } from '@angular/core';
+import {
+  AnimationCallbackEvent,
+  Component,
+  Injector,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { NgTemplateOutlet, SlicePipe, UpperCasePipe } from '@angular/common';
 import { Task } from './task';
 
@@ -28,8 +35,14 @@ export class TaskList {
     this.animateIndicator(event, [1, 0]);
   }
 
-  private animateIndicator(event: AnimationCallbackEvent, opacity: [number, number]) {
-    if (!event.target.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  private animateIndicator(
+    event: AnimationCallbackEvent,
+    opacity: [number, number],
+  ) {
+    if (
+      !event.target.animate ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       event.animationComplete();
       return;
     }

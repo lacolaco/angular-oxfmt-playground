@@ -36,7 +36,9 @@
     <label><input type="checkbox" formControlName="1" /> Tags</label>
   </fieldset>
 </details>
-<div class="mt-1 flex items-baseline justify-between gap-2 text-xs text-gray-600">
+<div
+  class="mt-1 flex items-baseline justify-between gap-2 text-xs text-gray-600"
+>
   <app-search-status
     aria-live="polite"
     class="group-data-[searching=true]/search:text-indigo-700"
@@ -53,7 +55,11 @@
 </div>
 @if (shortcuts()) {
   <ul class="mt-1 list-inside list-disc text-xs text-gray-600">
-    <li class="board-shortcut"><kbd>Ctrl+Space</kbd> focuses search from the board.</li>
-    <li class="board-shortcut"><kbd>Command+Enter</kbd> applies search immediately.</li>
+    <li class="board-shortcut">
+      <kbd>Ctrl+Space</kbd> focuses search from the board.
+    </li>
+    <li class="board-shortcut">
+      <kbd>Command+Enter</kbd> applies search immediately.
+    </li>
   </ul>
 }

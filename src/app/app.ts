@@ -10,7 +10,14 @@ import { TaskSummary } from './tasks/task-summary';
 
 @Component({
   selector: 'app-root',
-  imports: [TaskCreate, TaskDetail, TaskFilter, TaskList, TaskSummary, BoardSearch],
+  imports: [
+    TaskCreate,
+    TaskDetail,
+    TaskFilter,
+    TaskList,
+    TaskSummary,
+    BoardSearch,
+  ],
   host: { class: 'mx-auto block max-w-5xl p-4 font-sans' },
   templateUrl: './app.html',
 })
@@ -19,7 +26,10 @@ export class App {
   protected showCreate = true;
   protected readonly status = signal<TaskStatus | 'all'>('all');
   protected readonly search = signal('');
-  protected readonly searchFields = signal<SearchFields>({ title: true, tags: true });
+  protected readonly searchFields = signal<SearchFields>({
+    title: true,
+    tags: true,
+  });
   protected readonly compact = signal(false);
   protected readonly selectedId = signal<number | null>(null);
   protected readonly filtered = computed(() => {
@@ -33,7 +43,8 @@ export class App {
           (status === 'all' || task.status === status) &&
           (!search ||
             (fields.title && task.title.toLowerCase().includes(search)) ||
-            (fields.tags && task.tags.some((tag) => tag.toLowerCase().includes(search)))),
+            (fields.tags &&
+              task.tags.some((tag) => tag.toLowerCase().includes(search)))),
       );
   });
   protected readonly selected = computed(() =>

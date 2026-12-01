@@ -18,7 +18,11 @@ export class ChecklistTone {
             {{ step.title }}
             @if (step.children?.length) {
               <ng-container
-                *ngTemplateOutlet="node; context: { $implicit: step.children }; injector: 'outlet'"
+                *ngTemplateOutlet="
+                  node;
+                  context: { $implicit: step.children };
+                  injector: 'outlet'
+                "
               />
             }
           </li>
@@ -26,7 +30,10 @@ export class ChecklistTone {
       </ul>
     </ng-template>
 
-    <section class="mt-3 text-sm" [class.text-amber-800]="tone?.appChecklistTone() === 'attention'">
+    <section
+      class="mt-3 text-sm"
+      [class.text-amber-800]="tone?.appChecklistTone() === 'attention'"
+    >
       <h3 class="font-semibold">Release checklist</h3>
       <ng-container *ngTemplateOutlet="node; context: { $implicit: steps() }" />
     </section>

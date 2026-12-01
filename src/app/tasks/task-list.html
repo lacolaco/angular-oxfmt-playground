@@ -9,7 +9,11 @@
   </span>
 </ng-template>
 
-<ul class="mt-2 rounded border border-gray-300" role="listbox" aria-label="Tasks">
+<ul
+  class="mt-2 rounded border border-gray-300"
+  role="listbox"
+  aria-label="Tasks"
+>
   @for (
     task of tasks();
     track taskKey(task);
@@ -43,7 +47,10 @@
       [animate.leave]="rowLeave"
       tabindex="0"
     >
-      <span class="text-gray-500 tabular-nums {{ compact() ? 'text-xs' : 'text-sm' }}"
+      <span
+        class="text-gray-500 tabular-nums {{
+          compact() ? 'text-xs' : 'text-sm'
+        }}"
         >{{ i + 1 }}.</span
       >
       <span class="flex-1">{{ task.title }}</span>

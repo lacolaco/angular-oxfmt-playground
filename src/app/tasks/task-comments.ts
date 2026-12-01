@@ -7,15 +7,28 @@ import { TaskComment, TaskStore } from './task-store';
 
 @Component({
   selector: 'app-task-comments',
-  imports: [CommentHighlight, CommentPreview, DatePipe, FormsModule, SlicePipe, UpperCasePipe],
+  imports: [
+    CommentHighlight,
+    CommentPreview,
+    DatePipe,
+    FormsModule,
+    SlicePipe,
+    UpperCasePipe,
+  ],
   templateUrl: './task-comments.html',
 })
 export class TaskComments {
   readonly taskId = input.required<number>();
   private readonly store = inject(TaskStore);
   protected readonly comments = this.store.comments;
-  protected readonly draft = linkedSignal({ source: this.taskId, computation: () => '' });
-  protected readonly author = linkedSignal({ source: this.taskId, computation: () => '' });
+  protected readonly draft = linkedSignal({
+    source: this.taskId,
+    computation: () => '',
+  });
+  protected readonly author = linkedSignal({
+    source: this.taskId,
+    computation: () => '',
+  });
   protected readonly pagination = linkedSignal({
     source: this.taskId,
     computation: () => ({ limit: 2 }),

@@ -19,7 +19,8 @@ interface PreviewContext {
 export class CommentPreview {
   readonly appCommentPreviewOf = input.required<readonly TaskComment[]>();
   readonly appCommentPreviewAfter = input.required<number>();
-  readonly appCommentPreviewTrackBy = input.required<(comment: TaskComment) => number>();
+  readonly appCommentPreviewTrackBy =
+    input.required<(comment: TaskComment) => number>();
   private readonly template = inject<TemplateRef<PreviewContext>>(TemplateRef);
   private readonly views = inject(ViewContainerRef);
   private key?: number;

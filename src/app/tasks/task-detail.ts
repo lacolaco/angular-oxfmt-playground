@@ -87,7 +87,8 @@ export class TaskDetail {
   protected readonly detailInjector = inject(Injector);
   protected readonly hourlyRate = 8000;
   private readonly guidance = viewChild(TemplateRef);
-  private readonly report = viewChild.required<ElementRef<HTMLDetailsElement>>('report');
+  private readonly report =
+    viewChild.required<ElementRef<HTMLDetailsElement>>('report');
   private readonly destroy = inject(DestroyRef);
   protected readonly planningGuidance = PlanningGuidance;
   protected readonly guidanceContent = computed(() => {
@@ -113,7 +114,11 @@ export class TaskDetail {
 
   protected closeReport(event: MouseEvent) {
     const report = this.report().nativeElement;
-    if (report.open && event.target instanceof Node && !report.contains(event.target)) {
+    if (
+      report.open &&
+      event.target instanceof Node &&
+      !report.contains(event.target)
+    ) {
       report.open = false;
     }
   }
@@ -155,7 +160,10 @@ export class TaskDetail {
       // Defer synchronous failures too, so the retry can reset the boundary first.
       await Promise.resolve();
       if (this.clipboard() === attempt)
-        this.clipboard.set({ kind: 'failed', error: new ClipboardCopyError(error) });
+        this.clipboard.set({
+          kind: 'failed',
+          error: new ClipboardCopyError(error),
+        });
     }
   }
 

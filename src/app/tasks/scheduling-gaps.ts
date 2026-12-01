@@ -21,12 +21,14 @@ export class SchedulingGaps {
     transform: (task) => (task === '' ? undefined : task),
   });
   readonly appSchedulingGapsFrom = input<Task>();
-  private readonly template = inject<TemplateRef<SchedulingGapsContext>>(TemplateRef);
+  private readonly template =
+    inject<TemplateRef<SchedulingGapsContext>>(TemplateRef);
   private readonly views = inject(ViewContainerRef);
   private view?: EmbeddedViewRef<SchedulingGapsContext>;
   private readonly gaps = computed(() => {
     const current = this.appSchedulingGaps() ?? this.appSchedulingGapsFrom();
-    if (!current || current.status === 'done' || current.estimateHours <= 0) return [];
+    if (!current || current.status === 'done' || current.estimateHours <= 0)
+      return [];
     const gaps: string[] = [];
     if (!current.assignee) gaps.push('an assignee');
     if (!current.dueDate) gaps.push('a due date');

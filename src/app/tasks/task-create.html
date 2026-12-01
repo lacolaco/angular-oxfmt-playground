@@ -16,7 +16,10 @@
   </label>
   <label class="text-sm">
     Priority
-    <select class="block rounded border border-gray-300 px-2 py-1" [formField]="taskForm.priority">
+    <select
+      class="block rounded border border-gray-300 px-2 py-1"
+      [formField]="taskForm.priority"
+    >
       @for (priority of priorities; track $index) {
         <option [value]="priority">{{ priority }}</option>
       }

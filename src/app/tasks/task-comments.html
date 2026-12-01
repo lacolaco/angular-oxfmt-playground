@@ -9,9 +9,16 @@
 </h3>
 @if (thread.length) {
   <ol class="my-2 space-y-2">
-    @for (comment of thread | slice: 0 : limit; track comment.id; let i = $index) {
+    @for (
+      comment of thread | slice: 0 : limit;
+      track comment.id;
+      let i = $index
+    ) {
       <li class="rounded bg-gray-50 px-2 py-1 text-sm">
-        <div class="text-xs text-gray-600" [appHighlight]="'var(--color-amber-50)'">
+        <div
+          class="text-xs text-gray-600"
+          [appHighlight]="'var(--color-amber-50)'"
+        >
           <span class="sr-only">Comment {{ i + 1 }}</span>
           {{ comment.author || 'You' }} ·
           {{ comment.postedAt | date: 'EEE, MMM d, HH:mm' | uppercase }}
@@ -35,10 +42,16 @@
   </p>
   @if (thread.length > 2) {
     <p class="flex gap-2 text-sm">
-      <button type="button" [disabled]="limit >= thread.length" (click)="page.limit++">
+      <button
+        type="button"
+        [disabled]="limit >= thread.length"
+        (click)="page.limit++"
+      >
         Show one more
       </button>
-      <button type="button" [disabled]="limit <= 2" (click)="page.limit--">Show one fewer</button>
+      <button type="button" [disabled]="limit <= 2" (click)="page.limit--">
+        Show one fewer
+      </button>
       <button
         type="button"
         [disabled]="limit >= thread.length"
@@ -51,7 +64,11 @@
 } @else {
   <p class="text-sm text-gray-600" i18n>No comments yet.</p>
 }
-<form #commentForm="ngForm" class="mt-2 space-y-1" (ngSubmit)="post(commentForm)">
+<form
+  #commentForm="ngForm"
+  class="mt-2 space-y-1"
+  (ngSubmit)="post(commentForm)"
+>
   <label class="block text-sm">
     Display name (optional)
     <input
@@ -84,14 +101,18 @@
     [appHighlight]="'var(--color-sky-50)'"
     ngNonBindable
   >
-    Comments are plain text. Template snippets such as <code>{{ task.title }}</code> appear as
-    written. Handles like <code>&commat;alex</code> and addresses like
+    Comments are plain text. Template snippets such as
+    <code>{{ task.title }}</code> appear as written. Handles like
+    <code>&commat;alex</code> and addresses like
     <code>alex&#64;example.com</code> also stay as typed.
   </p>
   @if (messageModel.touched && !/\S/.test(draft())) {
     <p class="text-sm text-red-700">Enter a comment before posting.</p>
   }
-  <button class="rounded border px-2 py-1 text-sm disabled:opacity-50" [disabled]="!draft().trim()">
+  <button
+    class="rounded border px-2 py-1 text-sm disabled:opacity-50"
+    [disabled]="!draft().trim()"
+  >
     Post comment
   </button>
 </form>

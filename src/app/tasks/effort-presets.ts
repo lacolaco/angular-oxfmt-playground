@@ -52,7 +52,9 @@ class EffortSteps {
       *appEffortSteps="let hours of [1, 2, 4] as steps; index as i"
       type="button"
       class="rounded border px-2"
-      [aria-label]="hours + ' hour preset (' + (i + 1) + ' of ' + steps.length + ')'"
+      [aria-label]="
+        hours + ' hour preset (' + (i + 1) + ' of ' + steps.length + ')'
+      "
       (click)="selected.emit(hours)"
     >
       {{ hours }} h
