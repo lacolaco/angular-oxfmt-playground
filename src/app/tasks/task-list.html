@@ -1,4 +1,8 @@
-<ng-template #priorityBadge let-items let-priority="priority">
+<ng-template
+  #priorityBadge
+  let-items
+  let-priority="priority"
+>
   <span
     class="rounded px-1 text-xs"
     [class.bg-red-100]="priority === 'high'"
@@ -9,7 +13,11 @@
   </span>
 </ng-template>
 
-<ul class="mt-2 rounded border border-gray-300" role="listbox" aria-label="Tasks">
+<ul
+  class="mt-2 rounded border border-gray-300"
+  role="listbox"
+  aria-label="Tasks"
+>
   @for (
     task of tasks();
     track taskKey(task);

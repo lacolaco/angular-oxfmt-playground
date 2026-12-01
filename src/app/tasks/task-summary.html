@@ -5,10 +5,19 @@
 @let urgency = highest();
 @defer {
   @if (offlineMessage$ | async; as message) {
-    <p class="text-sm text-amber-800" role="status">{{ message }}</p>
+    <p
+      class="text-sm text-amber-800"
+      role="status"
+    >
+      {{ message }}
+    </p>
   }
 }
-<p class="text-sm text-gray-600" [attr.aria-label]="'Summary of ' + total + ' tasks'" i18n>
+<p
+  class="text-sm text-gray-600"
+  [attr.aria-label]="'Summary of ' + total + ' tasks'"
+  i18n
+>
   {total, plural,
     =0 {No tasks shown.}
     =1 {One task shown.}

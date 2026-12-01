@@ -28,12 +28,31 @@
     Compact rows
   </button>
 </div>
-<details #searchFields class="mt-1 text-xs text-gray-600">
+<details
+  #searchFields
+  class="mt-1 text-xs text-gray-600"
+>
   <summary class="cursor-pointer">Search fields</summary>
-  <fieldset [formArray]="fields" (change)="updateFields()" class="flex gap-3">
+  <fieldset
+    [formArray]="fields"
+    (change)="updateFields()"
+    class="flex gap-3"
+  >
     <legend class="sr-only">Match tasks by</legend>
-    <label><input type="checkbox" formControlName="0" /> Title</label>
-    <label><input type="checkbox" formControlName="1" /> Tags</label>
+    <label
+      ><input
+        type="checkbox"
+        formControlName="0"
+      />
+      Title</label
+    >
+    <label
+      ><input
+        type="checkbox"
+        formControlName="1"
+      />
+      Tags</label
+    >
   </fieldset>
 </details>
 <div class="mt-1 flex items-baseline justify-between gap-2 text-xs text-gray-600">

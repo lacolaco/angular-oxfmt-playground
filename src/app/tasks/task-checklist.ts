@@ -11,7 +11,10 @@ export class ChecklistTone {
   selector: 'app-task-checklist',
   imports: [NgTemplateOutlet],
   template: `
-    <ng-template #node let-steps>
+    <ng-template
+      #node
+      let-steps
+    >
       <ul class="list-inside list-disc space-y-1 pl-3">
         @for (step of steps; track step.title) {
           <li>
@@ -26,7 +29,10 @@ export class ChecklistTone {
       </ul>
     </ng-template>
 
-    <section class="mt-3 text-sm" [class.text-amber-800]="tone?.appChecklistTone() === 'attention'">
+    <section
+      class="mt-3 text-sm"
+      [class.text-amber-800]="tone?.appChecklistTone() === 'attention'"
+    >
       <h3 class="font-semibold">Release checklist</h3>
       <ng-container *ngTemplateOutlet="node; context: { $implicit: steps() }" />
     </section>

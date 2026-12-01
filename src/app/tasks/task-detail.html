@@ -20,7 +20,10 @@
   [style]="{ 'border-top-color': task.priority === 'high' ? 'var(--color-red-500)' : null }"
 >
   <app-task-panel>
-    <h2 class="text-lg font-bold" i18n>
+    <h2
+      class="text-lg font-bold"
+      i18n
+    >
       {{
         task.title //i18n(ph="taskTitle")
       }}
@@ -29,7 +32,10 @@
       {{ 'task ' + task.id | uppercase }} ·
       {{ (task.status === 'done' ? 'complete' : 'open') | uppercase }}
     </p>
-    <div panel-actions class="text-sm">
+    <div
+      panel-actions
+      class="text-sm"
+    >
       @for (copyTask of [task]; track copyTask.id) {
         @boundary {
           <button
@@ -43,7 +49,11 @@
           </button>
         } @error (let err; reset = $reset; when isClipboardDenied(err)) {
           <p role="alert">Clipboard permission was denied.</p>
-          <button type="button" class="text-indigo-700" (click)="copyTitle(); reset()">
+          <button
+            type="button"
+            class="text-indigo-700"
+            (click)="copyTitle(); reset()"
+          >
             Retry copy
           </button>
           <button
@@ -96,7 +106,11 @@
           <span class="text-amber-800">
             · {{ gaps.length }} scheduling {{ gaps.length === 1 ? 'item' : 'items' }} missing.
           </span>
-          <a href="#task-scheduling" class="text-indigo-700 underline">View&nbsp;checklist</a>
+          <a
+            href="#task-scheduling"
+            class="text-indigo-700 underline"
+            >View&nbsp;checklist</a
+          >
         </ng-container>
       </dd>
     </dl>
@@ -126,7 +140,10 @@
         Done
       </button>
     </p>
-    <p ngProjectAs=".panel-footer" role="status">
+    <p
+      ngProjectAs=".panel-footer"
+      role="status"
+    >
       @let copy = clipboard();
       @switch (copy.kind) {
         @case ('copied') {
@@ -142,7 +159,10 @@
     </p>
   </app-task-panel>
 
-  <ng-template #planLabel let-label="label">
+  <ng-template
+    #planLabel
+    let-label="label"
+  >
     <span class="text-sm font-semibold">{{ label }}</span>
   </ng-template>
   @switch (task.status) {
@@ -150,9 +170,17 @@
     @case ('doing') {
       <section class="mt-3 border-t border-gray-200 pt-2">
         @defer (on interaction; prefetch on viewport) {
-          <app-task-plan [task]="task" [workdayHours]="8" />
+          <app-task-plan
+            [task]="task"
+            [workdayHours]="8"
+          />
         } @placeholder {
-          <button type="button" class="text-sm text-indigo-700">Edit effort and tags</button>
+          <button
+            type="button"
+            class="text-sm text-indigo-700"
+          >
+            Edit effort and tags
+          </button>
         } @error {
           <p role="alert">The planning editor could not load. Reload the board to retry.</p>
         }
@@ -162,7 +190,10 @@
     @default never;
   }
 
-  <details #activity class="mt-3 border-t border-gray-200 pt-2">
+  <details
+    #activity
+    class="mt-3 border-t border-gray-200 pt-2"
+  >
     <summary
       #activityToggle
       class="cursor-pointer text-sm font-semibold"
@@ -184,7 +215,10 @@
       hydrate on hover;
       hydrate when activity.open
     ) {
-      <app-task-comments [taskId]="task.id" ngSkipHydration />
+      <app-task-comments
+        [taskId]="task.id"
+        ngSkipHydration
+      />
     } @placeholder {
       <p class="text-sm text-gray-600">Open the discussion to load comments.</p>
     } @loading (minimum 1s; after 500ms) {
@@ -194,7 +228,10 @@
     }
   </details>
 
-  <details class="mt-3 border-t border-gray-200 pt-2" #planning>
+  <details
+    class="mt-3 border-t border-gray-200 pt-2"
+    #planning
+  >
     <summary
       class="cursor-pointer text-sm font-semibold"
       (click)="void (showAdvice = !planning.open)"
@@ -203,7 +240,10 @@
     </summary>
     @defer (when showAdvice; prefetch on hover(planning)) {
       <div class="mt-1 space-y-2">
-        <section *appCanPlan [title]="guidanceTitle">
+        <section
+          *appCanPlan
+          [title]="guidanceTitle"
+        >
           <p class="text-sm font-medium">{{ note }}</p>
           <p class="text-xs text-gray-600">Log work in increments of {{ quarterHour }} hours.</p>
           @defer (on timer(2000)) {
@@ -222,7 +262,10 @@
             Scheduling guidance is unavailable.
           }
         </section>
-        <p *appSchedulingGaps="let gaps; from: task" class="text-sm text-amber-800">
+        <p
+          *appSchedulingGaps="let gaps; from: task"
+          class="text-sm text-amber-800"
+        >
           Confirm {{ gaps.join(' and ') }} before committing to the estimate.
         </p>
         @if ('title' in priorityInputs) {
@@ -247,7 +290,11 @@
     }
   }
 
-  <section #planningStatus id="task-scheduling" class="mt-3 text-sm text-gray-600">
+  <section
+    #planningStatus
+    id="task-scheduling"
+    class="mt-3 text-sm text-gray-600"
+  >
     <h3
       class="font-semibold"
       [class.text-amber-800]="
@@ -269,7 +316,11 @@
         scrollMargin: '50px',
         threshold: 0.5,
       }); hydrate on viewport) {
-      <ng-template appSchedulingGaps [appSchedulingGapsFrom]="task" let-items>
+      <ng-template
+        appSchedulingGaps
+        [appSchedulingGapsFrom]="task"
+        let-items
+      >
         <p>Still needed to schedule this task:</p>
         <ul class="list-inside list-disc">
           @for (item of items; track item) {
@@ -280,7 +331,10 @@
     }
   </section>
 
-  <details #report class="mt-3 border-t border-gray-200 pt-2">
+  <details
+    #report
+    class="mt-3 border-t border-gray-200 pt-2"
+  >
     <summary
       class="cursor-pointer text-sm font-semibold"
       i18n="Opens the fixed-width task preview@@taskReportPreview"
@@ -292,9 +346,16 @@
     } @placeholder {
       <p class="text-xs text-gray-600">Preparing the report preview…</p>
     } @loading (minimum 2s) {
-      <p class="text-xs text-gray-600" role="status">Loading the report preview…</p>
+      <p
+        class="text-xs text-gray-600"
+        role="status"
+      >
+        Loading the report preview…
+      </p>
     }
-    <a class="text-xs text-indigo-700 underline" href="#task-scheduling"
+    <a
+      class="text-xs text-indigo-700 underline"
+      href="#task-scheduling"
       >&#x2190; Back to scheduling</a
     >
   </details>

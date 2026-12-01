@@ -10,5 +10,6 @@
       "language": "angular-html"
     }
   ],
-  "ignorePatterns": []
+  "ignorePatterns": [],
+  "singleAttributePerLine": true
 }

@@ -1,9 +1,20 @@
 @let estimate = plan().controls.effort.controls.hours.value ?? 0;
 @let delta = estimate - task().estimateHours;
 @let days = estimate / workdayHours();
-<form ngNativeValidate class="space-y-2" [formGroup]="plan()" (submit)="save()">
-  <fieldset formGroupName="effort" class="space-y-1">
-    <legend class="text-sm font-semibold" i18n="Heading for task estimates">Effort estimate</legend>
+<form
+  ngNativeValidate
+  class="space-y-2"
+  [formGroup]="plan()"
+  (submit)="save()"
+>
+  <fieldset
+    formGroupName="effort"
+    class="space-y-1"
+  >
+    <legend
+      class="text-sm font-semibold"
+      i18n="Heading for task estimates"
+    >Effort estimate</legend>
     <div class="flex flex-wrap items-end gap-2">
       <label class="text-sm">
         Hours
@@ -56,7 +67,10 @@
     [open]="calc.open"
     (toggle)="calc.open = estimateCalculator.open"
   >
-    <summary class="cursor-pointer" (click)="calc.session ??= { hours: estimate }">
+    <summary
+      class="cursor-pointer"
+      (click)="calc.session ??= { hours: estimate }"
+    >
       Estimate calculator
     </summary>
     @if (calc.session; as scratch) {
@@ -79,16 +93,32 @@
         <!-- Prettier 3.10 prints --x as (-(-x)), which drops the decrement. -->
         <!-- prettier-ignore -->
         <button type="button" (click)="--scratch.hours">Subtract 1</button>
-        <button type="button" [disabled]="!calc.operand" (click)="scratch.hours -= operand">
+        <button
+          type="button"
+          [disabled]="!calc.operand"
+          (click)="scratch.hours -= operand"
+        >
           Subtract
         </button>
-        <button type="button" [disabled]="!calc.operand" (click)="scratch.hours *= operand">
+        <button
+          type="button"
+          [disabled]="!calc.operand"
+          (click)="scratch.hours *= operand"
+        >
           Multiply
         </button>
-        <button type="button" [disabled]="!operand" (click)="scratch.hours /= operand">
+        <button
+          type="button"
+          [disabled]="!operand"
+          (click)="scratch.hours /= operand"
+        >
           Divide
         </button>
-        <button type="button" [disabled]="!operand" (click)="scratch.hours %= operand">
+        <button
+          type="button"
+          [disabled]="!operand"
+          (click)="scratch.hours %= operand"
+        >
           Remainder
         </button>
         <button
@@ -102,7 +132,12 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <output>Result: {{ scratch.hours | number: '1.0-2' }} h</output>
-        <button type="button" (click)="scratch.hours = estimate">Reset</button>
+        <button
+          type="button"
+          (click)="scratch.hours = estimate"
+        >
+          Reset
+        </button>
         <button
           type="button"
           [disabled]="!canApplyEstimate(scratch.hours)"
@@ -113,7 +148,10 @@
       </div>
     }
   </details>
-  <fieldset formArrayName="tags" class="space-y-1">
+  <fieldset
+    formArrayName="tags"
+    class="space-y-1"
+  >
     <legend class="text-sm font-semibold">Tags</legend>
     @for (tag of plan().controls.tags.controls; track $index; let i = $index) {
       <div class="flex flex-wrap items-center gap-2">
@@ -122,7 +160,11 @@
           class="rounded border border-gray-300 px-2 py-1"
           [formControlName]="i"
         />
-        <button type="button" class="text-sm text-red-700" (click)="removeTag(i)">
+        <button
+          type="button"
+          class="text-sm text-red-700"
+          (click)="removeTag(i)"
+        >
           Remove tag
         </button>
         @if (tag.invalid) {

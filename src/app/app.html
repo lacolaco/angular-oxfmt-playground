@@ -1,6 +1,13 @@
 <header class="mb-4">
-  <h1 class="text-2xl font-bold" i18n>Task board</h1>
-  <a class="sr-only focus:not-sr-only" href="#task-list" (click)="focusTaskList(taskList)">
+  <h1
+    class="text-2xl font-bold"
+    i18n
+  >Task board</h1>
+  <a
+    class="sr-only focus:not-sr-only"
+    href="#task-list"
+    (click)="focusTaskList(taskList)"
+  >
     Jump to tasks
   </a>
   @defer (on immediate; hydrate on immediate) {
@@ -38,8 +45,14 @@
       }}
     </button>
     <span class="ml-2 text-xs text-gray-600">Focus title: Alt+Shift+X</span>
-    <div [hidden]="!showCreate" (keydown.escape)="showCreate &&= false; createToggle.focus()">
-      <app-task-create #createTask (created)="boardSearch.clear(false); selectCreated($event)" />
+    <div
+      [hidden]="!showCreate"
+      (keydown.escape)="showCreate &&= false; createToggle.focus()"
+    >
+      <app-task-create
+        #createTask
+        (created)="boardSearch.clear(false); selectCreated($event)"
+      />
     </div>
     <app-task-list
       [tasks]="filtered()"
