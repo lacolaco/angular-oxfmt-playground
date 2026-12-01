@@ -1,0 +1,151 @@
+@let estimate = plan().controls.effort.controls.hours.value ?? 0;
+@let delta = estimate - task().estimateHours;
+@let days = estimate / workdayHours();
+<form ngNativeValidate class="space-y-2" [formGroup]="plan()" (submit)="save()">
+  <fieldset formGroupName="effort" class="space-y-1">
+    <legend class="text-sm font-semibold" i18n="Heading for task estimates">Effort estimate</legend>
+    <div class="flex flex-wrap items-end gap-2">
+      <label class="text-sm">
+        Hours
+        <input
+          class="block w-24 rounded border border-gray-300 px-2 py-1"
+          type="number"
+          min="0"
+          [max]="maxHours"
+          step="0.25"
+          formControlName="hours"
+        />
+      </label>
+      <button
+        type="button"
+        class="rounded border px-2"
+        [disabled]="estimate <= 0"
+        (click)="adjustHours(-0.5)"
+      >
+        −½ hour
+      </button>
+      <button
+        type="button"
+        class="rounded border px-2"
+        [disabled]="estimate >= maxHours"
+        (click)="adjustHours(+0.5)"
+      >
+        +½ hour
+      </button>
+    </div>
+    <app-effort-presets (selected)="setHours($event)" />
+    @if (estimate >= 0 && estimate <= maxHours) {
+      <p class="text-xs text-gray-600">
+        {{ days | number: '1.0-2' }} working days
+        @if (delta != 0) {
+          @let change = delta < 0 ? -delta : delta;
+          <span [class]="change > 4 ? 'font-semibold text-amber-800' : 'text-gray-600'">
+            ({{ change | number: '1.0-2' }} hours {{ delta < 0 ? 'less' : 'more' }})
+          </span>
+        }
+        @if (estimate % 0.25 !== 0) {
+          <span>Round to the nearest quarter hour.</span>
+        }
+      </p>
+    }
+  </fieldset>
+  @let calc = calculator();
+  <details
+    #estimateCalculator
+    class="text-sm"
+    [open]="calc.open"
+    (toggle)="calc.open = estimateCalculator.open"
+  >
+    <summary class="cursor-pointer" (click)="calc.session ??= { hours: estimate }">
+      Estimate calculator
+    </summary>
+    @if (calc.session; as scratch) {
+      <div class="my-2 flex flex-wrap items-center gap-2">
+        <label>
+          Operand
+          <input
+            #amount
+            type="number"
+            step="any"
+            [value]="calc.operand"
+            class="w-20 rounded border px-1"
+            (input)="calc.operand = amount.value"
+          />
+        </label>
+        @let operand = +calc.operand;
+        <!-- Prettier 3.10 prints ++x as (+(+x)), which drops the increment. -->
+        <!-- prettier-ignore -->
+        <button type="button" (click)="++scratch.hours">Add 1</button>
+        <!-- Prettier 3.10 prints --x as (-(-x)), which drops the decrement. -->
+        <!-- prettier-ignore -->
+        <button type="button" (click)="--scratch.hours">Subtract 1</button>
+        <button type="button" [disabled]="!calc.operand" (click)="scratch.hours -= operand">
+          Subtract
+        </button>
+        <button type="button" [disabled]="!calc.operand" (click)="scratch.hours *= operand">
+          Multiply
+        </button>
+        <button type="button" [disabled]="!operand" (click)="scratch.hours /= operand">
+          Divide
+        </button>
+        <button type="button" [disabled]="!operand" (click)="scratch.hours %= operand">
+          Remainder
+        </button>
+        <button
+          type="button"
+          [disabled]="!calc.operand"
+          [title]="'Result: ' + scratch.hours ** operand"
+          (click)="scratch.hours **= operand"
+        >
+          Raise to power
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <output>Result: {{ scratch.hours | number: '1.0-2' }} h</output>
+        <button type="button" (click)="scratch.hours = estimate">Reset</button>
+        <button
+          type="button"
+          [disabled]="!canApplyEstimate(scratch.hours)"
+          (click)="setHours(scratch.hours); estimateCalculator.open = false"
+        >
+          Use result
+        </button>
+      </div>
+    }
+  </details>
+  <fieldset formArrayName="tags" class="space-y-1">
+    <legend class="text-sm font-semibold">Tags</legend>
+    @for (tag of plan().controls.tags.controls; track $index; let i = $index) {
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          [aria-label]="`Tag ${i + 1}`"
+          class="rounded border border-gray-300 px-2 py-1"
+          [formControlName]="i"
+        />
+        <button type="button" class="text-sm text-red-700" (click)="removeTag(i)">
+          Remove tag
+        </button>
+        @if (tag.invalid) {
+          <span class="text-xs text-red-700"
+            >Use letters, numbers, spaces, hyphens, or underscores.</span
+          >
+        }
+      </div>
+    }
+    <button
+      type="button"
+      class="text-sm text-indigo-700 disabled:opacity-50"
+      [disabled]="plan().controls.tags.length >= tagLimit"
+      (click)="addTag()"
+    >
+      Add tag
+    </button>
+  </fieldset>
+  <button
+    type="submit"
+    class="rounded border px-2 py-1 text-sm disabled:opacity-50"
+    [disabled]="plan().pristine || plan().invalid"
+  >
+    Save planning changes
+  </button>
+</form>

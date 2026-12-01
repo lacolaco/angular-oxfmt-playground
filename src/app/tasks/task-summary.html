@@ -1,0 +1,69 @@
+@let total = tasks().length;
+@let finished = tasks() | countTasks: (task) => task.status === 'done';
+@let completion = finished === total ? 'complete' : 'unfinished';
+@let remaining = tasks().filter((task) => task.status !== 'done').length;
+@let urgency = highest();
+@defer {
+  @if (offlineMessage$ | async; as message) {
+    <p class="text-sm text-amber-800" role="status">{{ message }}</p>
+  }
+}
+<p class="text-sm text-gray-600" [attr.aria-label]="'Summary of ' + total + ' tasks'" i18n>
+  {total, plural,
+    =0 {No tasks shown.}
+    =1 {One task shown.}
+    =2 {Two tasks shown.}
+    zero {No tasks shown.}
+    one {One task shown.}
+    two {Two tasks shown.}
+    few {{{total | number}} tasks shown.}
+    many {{{total | number}} tasks shown.}
+    other {
+      {completion, select,
+        complete {{{total | number}} tasks shown. All are complete.}
+        other {{{total | number}} tasks shown.}
+      }
+    }
+  }
+  {urgency, select,
+    HIGH {
+      {remaining, plural,
+        =0 {All urgent work is complete.}
+        one {One task remains, and the board includes urgent work.}
+        other {The board includes urgent work. {{remaining}} tasks remain.}
+      }
+    }
+    other {Nothing urgent.}
+  }
+</p>
+@if (total > 0) {
+  <div class="mt-1 flex items-center gap-2 text-xs text-gray-600">
+    <meter
+      class="h-3 w-24"
+      [style]="
+        'accent-color: ' +
+        (finished === total ? 'var(--color-green-700)' : 'var(--color-indigo-700)')
+      "
+      [value]="finished"
+      [max]="total"
+      [aria-label]="finished + ' of ' + total + ' tasks complete'"
+    ></meter>
+    {{ finished }} of {{ total }} complete
+  </div>
+}
+@defer (on idle(500); hydrate on idle) {
+  @switch (urgency | lowercase) {
+    @case ('high') {
+      <p class="text-xs text-amber-800">Review high-priority items before planning new work.</p>
+    }
+    @case ('normal') {
+      <p class="text-xs text-gray-600">Normal-priority work is ready to plan.</p>
+    }
+    @case ('low') {
+      <p class="text-xs text-gray-600">Only low-priority work remains in this view.</p>
+    }
+  }
+}
+@defer (on idle) {
+  <p class="text-xs text-gray-600">{{ totalHours() | number: '1.0-1' }} hours estimated.</p>
+}
