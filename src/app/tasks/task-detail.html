@@ -2,14 +2,12 @@
 @let cost = task.estimateHours * hourlyRate;
 @let note = 'Planning for ' + task.title;
 @let quarterHour = 0.25;
-@let guidanceTitle =
-  'Use the estimate to plan working time, ' +
+@let guidanceTitle = 'Use the estimate to plan working time, ' +
   'then confirm who owns the task and when the work is due.';
 <ng-template>
   <p>Schedule time for review before committing to a due date.</p>
 </ng-template>
-@let labels =
-  {
+@let labels = {
     ...statusLabels,
     title: task.title,
   };
